@@ -13,7 +13,7 @@ interface Layout {
   text: [number, number]
 }
 
-const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, -0.02] }
+const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, 0.4] }
 const TALL: Layout = { centre: [0, 0.86, 0], start: 7, back: 1.65, shift: [0, 0.2], text: [2, 0] }
 
 export function layoutFor(width: number, height: number): Layout {

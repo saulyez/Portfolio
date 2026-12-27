@@ -6,24 +6,25 @@ export const LINKS = {
 }
 
 export const HERO = {
-  heading: ["I'm Saul.", 'I build AI tools', 'that engineers use.'],
-  sub: 'Final year AI and Computer Science student with a year at Lloyds Banking Group, building machine learning tools, automation and AI integrations.',
-  cta: 'Message me about a role',
+  heading: ["Saul Ye", 'AI & ML Engineer'],
+  sub: "I'm a final year AI and Computer Science student. Passionate about building software to automate repetitive work, and using AI to solve real world problems.",
+  cta: 'Contact me',
   hint: 'Scroll to enter',
 }
 
 export const ABOUT = {
-  title: 'Home is Costa Rica',
+  title: 'About me',
   body: [
-    "I'm from San José, and I study AI and Computer Science at the University of Birmingham.",
-    'I spent a year in industry building machine learning tools, automation and AI integrations. I like work that takes a slow manual job and makes it disappear.',
+    "I'm from San José, Costa Rica. Currently pursuing a BSc in AI and Computer Science at the University of Birmingham, with a year in industry at Lloyds Banking Group.",
+    "I specialise in NLP, deep learning, and agentic AI. Always interested in learning the frontiers of AI, and applying it to build products that bring value to people. I am particularly interested in efficient agentic AI, how to setup orchestration systems for AI agents to solve complex problems. Passionate about local AI models, and how to use them to build products that respect privacy and data security.",
+    "Off the screen, I enjoy football, hitting the gym, and playing the guitar. I also like to travel and explore new places, meeting new people and learning about their cultures. I speak English, Spanish and Mandarin.",
   ],
 }
 
 export const EDUCATION = {
   title: 'Studying AI at Birmingham',
   main: {
-    name: 'BSc AI and Computer Science',
+    name: 'BSc AI and Computer Science with Year in Industry',
     where: 'University of Birmingham, 2023 to 2027',
     detail: 'Predicted First Class Honours. Top modules: Object Oriented Programming (86%), Data Structures and Algorithms (79%) and Artificial Intelligence (73%).',
   },
@@ -40,12 +41,12 @@ export const EXPERIENCE = {
     {
       role: 'Software Engineer, Lloyds Banking Group',
       when: 'Edinburgh, June 2025 to June 2026',
-      body: 'Automated work for the Chief Security Office in Python, built a multi stage Jenkins pipeline and helped move legacy tooling to Google Cloud, shipping in two week sprints.',
+      body: 'I automated work for the Chief Security Office in Python and built a multi stage Jenkins pipeline. I also helped move legacy tooling to Google Cloud. Used NLP and machine learning to create a tool to automate email policy compliance checks, saving about 0.66 of a full time role in manual review. I also was lead developer on a proof of concept MCP server that allows engineers to create and edit architecture diagrams in plain language from their code editor.',
     },
     {
       role: 'Machine Learning Intern, Ancova Capital Management',
       when: 'London, May to August 2023',
-      body: 'Collected 16 years of market data, managed it in SQL with pandas, and helped build and tune an LSTM model for forecasting market trends.',
+      body: 'Created a time series model to forecast market trends from 16 years of data, using an LSTM neural network tuned for accuracy and speed. Built a web scraper to gather market data from Forex Factory and Yahoo Finance for analysis. Set up the data pipeline and database to store the data, and created a dashboard to visualise the results.',
     },
   ],
 }
@@ -60,15 +61,16 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  { name: 'Threat modelling assistant', kind: 'Proof of concept, lead developer at Lloyds', body: 'Lets engineers create and edit architecture diagrams in plain language, straight from their code editor.', how: 'An MCP server that turns a threat modelling platform into tools an assistant can call.', tech: ['Python', 'MCP'] },
-  { name: 'Security triage', kind: 'Internal tool at Lloyds', body: 'Sorts security alerts automatically, saving about 0.66 of a full time role in manual review.', how: 'NLP with a random forest tuned for precision.', tech: ['Python', 'scikit-learn', 'GCP'] },
-  { name: 'Pension Land', kind: 'Lloyds Banking Group hackathon', body: 'A role playing web game where players learn about workplace pensions by talking to AI characters.', how: 'Answers are grounded in real pension documents, and each character remembers its chats.', tech: ['React', 'FastAPI', 'Vertex AI', 'Gemini'] },
-  { name: 'Marking consistency', kind: 'Education tool', body: 'Flags markers who grade too leniently or too harshly, so module leaders can follow up.', how: 'Nearest neighbour comparison with a dashboard of the top outliers.', tech: ['React', 'Python', 'SQL'] },
+  { name: 'Threat modelling MCP', kind: 'Proof of concept, lead developer at Lloyds', body: 'Lets engineers create and edit architecture diagrams in plain language from their code editor.', how: 'An MCP server that turns a threat modelling platform into tools an assistant can call.', tech: ['Python', 'MCP', 'GCP'] },
+  { name: 'NLP Compliance Checker', kind: 'Internal tool at Lloyds', body: 'Classifies internal company emails for compliance, which saves about 0.66 of a full time role in manual review.', how: 'NLP with a random forest tuned for precision.', tech: ['Python', 'scikit-learn', 'Blueprism'] },
+  { name: 'Pension Land', kind: 'Lloyds Banking Group hackathon', body: 'A role playing web game where players learn about workplace pensions by talking to AI characters.', how: 'Each character is an AI agent that uses RAG to answer with accurate information from real documents.', tech: ['React', 'JavaScript', 'Vertex AI', 'Gemini', 'Python'], link: 'https://github.com/saulyez/Pension-Land' },
+  { name: 'Marking consistency', kind: 'Education tool', body: 'Flags markers who grade too leniently or too harshly, so module leaders can follow up.', how: 'Nearest neighbour comparison with a dashboard of the top outliers.', tech: ['React', 'Python', 'SQL'], link: 'https://github.com/saulyez/HESS_3' },
   { name: 'LSTM forecast', kind: 'Time series model at Ancova', body: 'Forecasts market trends from 16 years of data.', how: 'An LSTM neural network, tuned for accuracy and speed.', tech: ['TensorFlow', 'pandas'] },
-  { name: 'Market scraper', kind: 'Data collection at Ancova', body: 'Gathers market data from Forex Factory and Yahoo Finance for analysis.', how: 'Beautiful Soup scrapers feeding a SQL database.', tech: ['Python', 'SQL'] },
-  { name: 'Firewall', kind: 'Networking', body: 'Controls which IP addresses can connect to a server.', how: 'An allow list in front of a multi threaded TCP server.', tech: ['C'] },
-  { name: 'Inventory manager', kind: 'Business system', body: 'Tracks stock across a chain of record shops.', how: 'A Java application backed by PostgreSQL.', tech: ['Java', 'PostgreSQL'] },
-  { name: 'This portfolio', kind: 'Website', body: 'The journey you are scrolling through now.', how: 'Every place is drawn in code, with no 3D model files.', tech: ['React', 'Three.js', 'GLSL'], link: 'https://github.com/saulyez/Portfolio' },
+  { name: 'Market scraper', kind: 'Data pipeline for Ancova Capital Management', body: 'Gathers market data from Forex Factory and Yahoo Finance for analysis.', how: 'Beautiful Soup scrapers that save to a SQL database. The data is processed to then be fed to machine learning models.', tech: ['Python', 'SQL', 'TensorFlow', 'scikit-learn'] },
+  { name: 'Firewall', kind: 'Networking', body: 'Controls which IP addresses can connect to a server.', how: 'An allow list in front of a multi threaded TCP server.', tech: ['C'], link: 'https://github.com/saulyez/OS-TCP-Server'},
+  { name: 'Image Gen', kind: 'Local AI', body: 'Generates images from a text prompt, on my own computer.', how: 'A Python command line tool that runs the Qwen Image model on my DGX Spark.', tech: ['Python', 'PyTorch', 'Diffusers', 'CUDA'], link: 'https://github.com/saulyez/imagen' },
+  { name: 'Canvas MCP', kind: 'AI Tool', body: 'An MCP server that allows AI agents to gather information about a student\'s academic progress.', how: 'Uses the Canvas LMS API to gather information, and creates an MCP server with FastMCP that allows Claude Code to call tools.', tech: ['Python', 'FastMCP'], link: 'https://github.com/saulyez/canvas-mcp' },
+  { name: 'This portfolio', kind: 'Website', body: 'The site you are scrolling through now.', how: 'The 3D places are drawn in code. The campus is an AI video made from a real photo using my local AI model.', tech: ['React', 'Three.js', 'GLSL'], link: 'https://github.com/saulyez/Portfolio' },
 ]
 
 export const SKILLS = {
@@ -82,7 +84,7 @@ export const SKILLS = {
   ],
 }
 
-export const TAGLINE = ['Good automation gives people', 'their time back.']
+export const TAGLINE = ['I automate slow jobs', 'that people do by hand.']
 
 export const CONTACT = {
   title: "Let's talk",

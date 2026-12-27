@@ -77,11 +77,17 @@
   @apply button-md inline-flex min-h-11 items-center rounded-lg bg-white/10 px-3 py-2 text-white transition-[background-color,scale] duration-300 ease-out-soft hover:bg-white/20 active:scale-[0.98];
 }
 
-/* One full screen of text over the scene, anchored to the lower left. */
+/* One full screen of text over the scene: lower left on phones, middle left on wide screens. */
 @utility stage {
   @apply fixed inset-0 z-10 flex items-end justify-between gap-8 pb-12 md:pb-16;
   /* Full width, so the project labels can be placed anywhere on screen. */
   padding-inline: max(24px, calc((100% - 1232px) / 2));
+  /* Centred in the space below the navbar. The same cut off as layoutFor() in world/path.ts. */
+  @media (min-aspect-ratio: 9/10) {
+    /* Safe: on short screens tall text starts below the navbar instead of sliding under it. */
+    align-items: safe center;
+    padding-block: 96px 32px;
+  }
 }
 
 .skip {
@@ -291,6 +297,8 @@
     position: fixed;
     top: 0;
     left: 0;
+    /* The label hangs below this box, so the empty box must not cover other labels. */
+    height: 0;
   }
   .star {
     transform: translate(-50%, 24px);

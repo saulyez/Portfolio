@@ -3,12 +3,13 @@ import { direction } from '../network/shapes'
 import * as THREE from 'three'
 import { Sketch } from './sketch'
 
-/** One star per project, in the same order as PROJECTS in content.ts. */
+/** One star per project, in the same order as PROJECTS in content.ts. Add a star here when you add a project. */
 export const STARS: Vec[] = [
-  [-1.9, 1.5, 0.3], [-0.5, 0.75, 0], [1.1, 1.75, -0.4], [2.3, 0.95, 0.2], [1.2, 0.05, 0.5],
-  [2.5, -0.75, -0.3], [0.5, -1.05, 0.2], [-1.0, -0.45, -0.2], [-2.3, 0.35, 0.4],
+  [-1.9, 1.5, 0.3], [-0.25, 0.75, 0], [1.1, 1.75, -0.4], [2.3, 0.95, 0.2], [1.2, 0.05, 0.5],
+  [2.5, -0.75, -0.3], [0.5, -1.05, 0.2], [-1.1, -0.45, -0.2], [-2.3, 0.35, 0.4],
+  [-0.9, -1.4, 0.1],
 ]
-const JOINS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1], [4, 5], [4, 6], [6, 7], [7, 1], [7, 8], [8, 0]]
+const JOINS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1], [4, 5], [4, 6], [6, 7], [7, 1], [7, 8], [8, 0], [7, 9], [9, 6]]
 
 /** Projects: a constellation in the night sky. */
 export function stars(density: number) {

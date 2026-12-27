@@ -13,7 +13,7 @@ export function Hero() {
           {HERO.cta}
         </a>
       </div>
-      <p className="rise caption-4 hidden text-[#9B9B9B] md:block">{HERO.hint}</p>
+      <p className="rise caption-4 hidden self-end text-[#9B9B9B] md:block">{HERO.hint}</p>
     </Stop>
   )
 }

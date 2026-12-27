@@ -56,7 +56,7 @@ const COMMON = /* glsl */ `
 
     vec4 clip = projectionMatrix * view;
     vec2 screen = clip.xy / max(clip.w, 0.001);
-    // Dim whatever passes behind the text in the lower left.
+    // Dim whatever passes behind the text.
     float behindText = smoothstep(uText.x + 0.2, uText.x - 0.1, screen.x)
       * smoothstep(uText.y + 0.2, uText.y - 0.1, screen.y);
     vLight *= 1.0 - 0.82 * behindText * uTextOn;

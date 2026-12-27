@@ -27,7 +27,7 @@ interface Stop {
  * list, so changing a stop here changes it everywhere.
  */
 export const STOPS: Stop[] = [
-  { id: 'top', label: 'Saul', accent: '#FFB347', hold: 0.3, flight: 0, origin: [0, 0, 0], eye: [0, 0, 4.1], look: [0, 0, -4] },
+  { id: 'top', label: 'Home', accent: '#FFB347', hold: 0.3, flight: 0, origin: [0, 0, 0], eye: [0, 0, 4.1], look: [0, 0, -4] },
   { id: 'about', label: 'About', accent: '#FF8A3D', hold: 0.8, flight: 2.1, origin: [0, -1.2, -22], eye: [-1, 1.9, 9.5], look: [0, 1.7, 0], eyeEnd: [0.4, 2.1, 9.2] },
   { id: 'education', label: 'Education', accent: '#FF9E6B', hold: 1.6, flight: 1.9, origin: [11, -1.2, -33], eye: [2.4, 6.4, 18.8], look: [0, 1.4, 0], side: 0.2 },
   { id: 'experience', label: 'Experience', accent: '#6FC3FF', hold: 1.8, flight: 1.9, origin: [23, -1.2, -27], eye: [-2.8, 1.7, 8.3], look: [0, 1.6, 0], eyeEnd: [3.2, 2.3, 8.1] },
