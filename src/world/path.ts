@@ -16,6 +16,8 @@ interface Layout {
   lean: number
   /** Scales the distance to the projects. Tablets stand closer, so the labels have room. */
   tall?: number
+  /** How much further than other places the projects are shifted on screen. */
+  aside?: number
 }
 
 const PROJECTS = 4
@@ -23,12 +25,23 @@ const PROJECTS = 4
 const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, 0.4], lean: 0.05 }
 const TALL: Layout = { centre: [0, 0.86, 0], start: 7, back: 1.65, shift: [0, 0.2], text: [2, 0], lean: 0.05, tall: 0.78 }
 
+/** Phones held sideways. The same rule as the `short` variant in index.css. */
+const isShort = (width: number, height: number) => height <= 540 && width / height >= 0.9
+const SHORT: Layout = { ...WIDE, centre: [1.4, 0, 0], shift: [0.17, -0.06], text: [0.1, 0.9], lean: 0.05, aside: 1.62 }
+
+/** Whether the project buttons sit on their stars, where they can be dragged. Small screens show a row instead. */
+export const starsHaveLabels = (width: number, height: number) => width >= 768 && height > 540
+
 export function layoutFor(width: number, height: number): Layout {
   const aspect = width / height
   if (aspect < 0.9) {
     // On short phones the text reaches higher up the screen.
-    return { ...TALL, ...(width < 768 && { lean: 0.2, tall: 1 }), text: [2, THREE.MathUtils.clamp(920 / height - 1.1, 0, 0.5)] }
+    // There the constellation is smaller and higher, so its stars stay clear of the text and can be touched.
+    const squeeze = THREE.MathUtils.clamp((780 - height) / 140, 0, 1)
+    return { ...TALL, ...(width < 768 && { lean: 0.08, tall: 1 + 0.28 * squeeze, aside: 1 + 0.16 * squeeze }), text: [2, THREE.MathUtils.clamp(920 / height - 1.1, 0, 0.5)] }
   }
+  // Narrower screens step back, so every star fits beside the text.
+  if (isShort(width, height)) return { ...SHORT, tall: THREE.MathUtils.clamp(1.1 + (2.16 - aspect) * 0.47, 1, 1.4) }
   // Between square and widescreen, step back so the scene still fits.
   const extra = THREE.MathUtils.clamp(1.6 - aspect, 0, 0.7)
   return { ...WIDE, start: WIDE.start + extra * 2.2, back: 1 + extra * 0.5 }
@@ -96,7 +109,11 @@ export function flyCamera(
   camera.fov = 40 + pass * 4
 
   // Slide the picture sideways, or up on phones, to leave room for the text.
-  const side = (i: number) => (i === 0 ? 0 : layout.shift[0] ? STOPS[i].side ?? 1 : 1)
+  const side = (i: number) => {
+    if (i === 0) return 0
+    if (i === PROJECTS && layout.aside) return layout.aside
+    return layout.shift[0] ? STOPS[i].side ?? 1 : 1
+  }
   const slide = t > 0 ? THREE.MathUtils.lerp(side(index), side(index + 1), t) : side(index)
   camera.setViewOffset(
     width, height, -layout.shift[0] * width * slide, layout.shift[1] * height * slide, width, height,

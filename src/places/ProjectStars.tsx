@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { invalidate, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { PROJECTS } from '../content'
 import type { Vec } from '../journey'
 import { direction } from '../network/shapes'
-import { moves, picks } from './picked'
+import { held, picks, places } from './picked'
 import { Place } from './Place'
 import { SHAPES } from './projectShapes'
 import { Sketch } from './sketch'
@@ -72,6 +72,23 @@ function build(density: number) {
   return s.finish(3, 0.24, [['aShape', shape, 3], ['aOwner', owner, 3], ['aPart', part, 2]])
 }
 
+/** Taken from the other scenes: ice blue, amber, green, coral and periwinkle. */
+const PALETTE = ['#6FC3FF', '#FFB347', '#7BE3A0', '#FF7A5C', '#8FA2FF'].map((c) => new THREE.Color(c))
+/** Seconds a star keeps a colour, and takes to fade to the next. */
+const HOLD = 6
+const FADE = 3
+
+/**
+ * Each star is one colour ahead of the star before it, so with today's lines no two joined
+ * stars match. Later stars change first, or a star would briefly catch up with the next one.
+ */
+function colour(star: number, time: number, out: THREE.Color) {
+  const at = Math.max(0, time - (STARS.length - 1 - star) * 0.3) / (HOLD + FADE)
+  const turn = Math.floor(at)
+  const fade = THREE.MathUtils.smoothstep((at - turn) * (HOLD + FADE), HOLD, HOLD + FADE)
+  out.lerpColors(PALETTE[(star + turn) % PALETTE.length], PALETTE[(star + turn + 1) % PALETTE.length], fade)
+}
+
 /** Shared by every star, so changing a pick never rebuilds anything. */
 const EXTRA = {
   defines: { STARS: STARS.length },
@@ -79,7 +96,8 @@ const EXTRA = {
     uPick: { value: picks },
     uLight: { value: STARS.map(() => 1) },
     uStars: { value: STARS.map((at) => new THREE.Vector3(...at)) },
-    uMove: { value: moves.map((by) => new THREE.Vector3(...by)) },
+    uMove: { value: STARS.map(() => new THREE.Vector3()) },
+    uColor: { value: STARS.map((_, i) => PALETTE[i % PALETTE.length].clone()) },
   },
 }
 
@@ -87,12 +105,21 @@ const EXTRA = {
 export function ProjectStars({ density, colors, still }: { density: number; colors: readonly [string, string]; still: boolean }) {
   const geometry = useMemo(() => build(density), [density])
   useEffect(() => invalidate(), [geometry])
-  useFrame(() => {
-    moves.forEach((by, i) => EXTRA.uniforms.uMove.value[i].set(...by))
+  const time = useRef(0)
+  const grips = useRef(STARS.map(() => 0))
+  useFrame((_, delta) => {
+    if (!still) time.current += Math.min(delta, 0.05)
+    places.forEach(([x, y, z], i) => {
+      EXTRA.uniforms.uMove.value[i].set(x - STARS[i][0], y - STARS[i][1], z - STARS[i][2])
+      colour(i, time.current, EXTRA.uniforms.uColor.value[i])
+    })
     // Everything but the picked star dims, and related projects dim less.
     STARS.forEach((_, i) => {
       const tied = picks.reduce((sum, p, j) => sum + p * (i === j ? 1 : 0.65 * TIES[j][i]), 0)
-      EXTRA.uniforms.uLight.value[i] = 0.42 + 0.58 * Math.min(1, tied)
+      // A star in hand glows, so a finger resting on it knows it has been picked up.
+      const goal = held.star === i ? 1 : 0
+      grips.current[i] += (goal - grips.current[i]) * (still ? 1 : 1 - Math.exp(-delta * 14))
+      EXTRA.uniforms.uLight.value[i] = 0.58 + 0.42 * Math.min(1, tied) + 1.1 * grips.current[i]
     })
   })
   return <Place stop={4} geometry={geometry} colors={colors} still={still} extra={EXTRA} />

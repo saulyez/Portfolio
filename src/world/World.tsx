@@ -5,7 +5,7 @@ import type { PerspectiveCamera } from 'three'
 import { NeuralNetwork } from '../network/NeuralNetwork'
 import { clock } from '../network/timeline'
 import { flyCamera } from './path'
-import { onPick, updatePicks } from '../places/picked'
+import { onChange, updatePicks } from '../places/picked'
 import { Places } from '../places/Places'
 import { StarTracker } from '../places/StarTracker'
 import { onScroll } from './scroll'
@@ -25,10 +25,10 @@ function CameraRig({ still }: { still: boolean }) {
     updatePicks(delta, still)
     flyCamera(camera as PerspectiveCamera, view.at, size.width, size.height, still)
   }, -1)
-  // With reduced motion the scene only redraws when the page moves or a project is picked.
+  // With reduced motion the scene only redraws when the page moves or a star is picked or dragged.
   useEffect(() => {
     if (!still) return
-    const stops = [onScroll(() => invalidate()), onPick(() => invalidate())]
+    const stops = [onScroll(() => invalidate()), onChange(() => invalidate())]
     return () => stops.forEach((stop) => stop())
   }, [still])
   return null

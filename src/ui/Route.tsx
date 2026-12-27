@@ -24,10 +24,14 @@ export function Route() {
       setOpen(false)
       toggle.current?.focus()
     }
+    // Turning the phone sideways swaps the menu for the full bar.
+    const turn = () => { if (!toggle.current?.offsetParent) setOpen(false) }
     window.addEventListener('keydown', close)
+    window.addEventListener('resize', turn)
     document.documentElement.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', close)
+      window.removeEventListener('resize', turn)
       document.documentElement.style.overflow = ''
     }
   }, [open])
@@ -39,8 +43,8 @@ export function Route() {
   })
 
   return (
-    <nav ref={bar} aria-label="Journey" style={accent} className="rise fixed inset-x-0 top-4 z-30 px-4">
-      <div className="route-bar relative mx-auto hidden w-full max-w-[768px] rounded-2xl border border-white/10 bg-[#181818]/80 px-2 pt-2 pb-1 backdrop-blur-xl md:block">
+    <nav ref={bar} aria-label="Journey" style={accent} className="rise fixed inset-x-0 top-4 z-30 px-4 short:top-2">
+      <div className="route-bar relative mx-auto hidden w-full max-w-[768px] rounded-2xl border border-white/10 bg-[#181818]/80 px-2 pt-2 pb-1 backdrop-blur-xl md:block short:block">
         <div className="route-track" aria-hidden="true"><span className="route-fill" /><span className="route-signal"><i /></span></div>
         <ol className="relative flex">
           {STOPS.map((stop, i) => (
@@ -54,7 +58,7 @@ export function Route() {
         </ol>
       </div>
 
-      <div className="relative z-10 rounded-2xl border border-white/10 bg-[#181818]/80 p-2 backdrop-blur-xl md:hidden">
+      <div className="relative z-10 rounded-2xl border border-white/10 bg-[#181818]/80 p-2 backdrop-blur-xl md:hidden short:hidden">
         <div className="flex items-center justify-between pl-2">
           <span className="title-4 text-white">{STOPS[current].label}</span>
           <span className="flex items-center gap-2">
@@ -75,7 +79,7 @@ export function Route() {
         <div className="route-track route-track-phone" aria-hidden="true"><span className="route-fill" /><span className="route-signal"><i /></span></div>
       </div>
 
-      <div id="route-menu" inert={!open} data-open={open} className="route-menu md:hidden">
+      <div id="route-menu" inert={!open} data-open={open} className="route-menu md:hidden short:hidden">
         <ol className="flex flex-col gap-2">
           {STOPS.map((stop, i) => (
             <li key={stop.id} className="route-menu-item" style={{ '--i': i, '--accent': stop.accent } as CSSProperties}>

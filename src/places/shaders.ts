@@ -8,7 +8,7 @@ const COMMON = /* glsl */ `
 
   #ifdef STARS
   uniform float uPick[STARS], uLight[STARS];
-  uniform vec3 uStars[STARS], uMove[STARS];
+  uniform vec3 uStars[STARS], uMove[STARS], uColor[STARS];
   attribute vec3 aShape, aOwner;
   attribute vec2 aPart;
 
@@ -91,6 +91,12 @@ const COMMON = /* glsl */ `
     vec4 view = modelViewMatrix * vec4(p, 1.0);
     float depth = -view.z;
     vColor = mix(uBase, uAccent, aTint) * (0.75 + 0.5 * aRand);
+    #ifdef STARS
+      // Lines blend between the colours of their two stars. The brightest parts stay near white.
+      vec3 hue = mix(uColor[int(aOwner.x + 0.5)], uColor[int(aOwner.y + 0.5)], aOwner.z);
+      float white = aPart.x < 1.5 ? 0.7 * smoothstep(0.7, 1.0, aTint) : 0.0;
+      vColor = mix(hue, vec3(1.0), white) * (0.75 + 0.5 * aRand);
+    #endif
     vLight = life * smoothstep(0.0, 0.35, b);
     vLight *= mix(0.16, 1.0, smoothstep(uDist + 3.0, uDist - 2.0, depth));
     vLight *= smoothstep(0.15, 1.0, depth);
