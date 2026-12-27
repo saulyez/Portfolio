@@ -20,7 +20,7 @@ function tick(now: number) {
   // Reduced motion follows the page exactly, with no trailing movement.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const settled = still || Math.abs(gap) < 0.0004
-  scroll.current = settled ? goal : scroll.current + gap * (1 - Math.exp(-dt * 6))
+  scroll.current = settled ? goal : scroll.current + gap * (1 - Math.exp(-dt * 4))
   listeners.forEach((fn) => fn(scroll.current))
   // Sleep once settled. The next scroll event wakes the loop.
   frame = settled ? 0 : requestAnimationFrame(tick)
@@ -48,3 +48,46 @@ export function onScroll(fn: Listener) {
     frame = 0
   }
 }
+
+let flight = 0
+let fade = 0
+
+function stopFlight() {
+  cancelAnimationFrame(flight)
+  flight = 0
+}
+
+/** Scrolls the page to a point in the journey. Any input from the visitor takes over. */
+export function flyTo(progress: number, instant = false) {
+  stopFlight()
+  window.clearTimeout(fade)
+  document.documentElement.classList.remove('is-jumping')
+  const room = document.documentElement.scrollHeight - window.innerHeight
+  const from = window.scrollY
+  const distance = progress * room - from
+  if (instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: from + distance, behavior: 'instant' })
+    scroll.current = progress
+    wake()
+    return
+  }
+  // Racing past several places at once is dizzying, so long trips dip to black instead.
+  const screens = Math.abs(distance) / window.innerHeight
+  if (screens > 4.5) {
+    document.documentElement.classList.add('is-jumping')
+    fade = window.setTimeout(() => flyTo(progress, true), 400)
+    return
+  }
+  const time = 1400 + screens * 500
+  const began = performance.now()
+  const step = (now: number) => {
+    const t = Math.min(Math.max((now - began) / time, 0), 1)
+    const eased = t * t * t * (t * (t * 6 - 15) + 10)
+    window.scrollTo({ top: from + distance * eased, behavior: 'instant' })
+    flight = t < 1 ? requestAnimationFrame(step) : 0
+  }
+  flight = requestAnimationFrame(step)
+}
+
+for (const type of ['wheel', 'touchstart', 'keydown'] as const)
+  window.addEventListener(type, stopFlight, { passive: true })

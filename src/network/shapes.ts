@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 /** Small seeded generator, so the network looks the same on every visit. */
-function random(seed: number) {
+export function random(seed: number) {
   let s = seed >>> 0
   return () => {
     s = (s + 0x6d2b79f5) | 0
@@ -14,7 +14,7 @@ function random(seed: number) {
 const GOLDEN = Math.PI * (3 - Math.sqrt(5))
 
 /** Evenly spread directions over a sphere. */
-function direction(i: number, n: number, out: THREE.Vector3) {
+export function direction(i: number, n: number, out: THREE.Vector3) {
   const y = 1 - (2 * (i + 0.5)) / n
   const r = Math.sqrt(1 - y * y)
   return out.set(Math.cos(GOLDEN * i) * r, y, Math.sin(GOLDEN * i) * r)
@@ -30,14 +30,20 @@ interface NodeData {
   rand: Float32Array
 }
 
-/** Links every node to its nearest neighbours. Returns pairs of node indices. */
-function connect({ count, sphere }: NodeData, neighbours: number) {
-  const cell = Math.max(0.05, 2.6 / Math.sqrt(count))
-  const key = (x: number, y: number, z: number) => (x + 64) * 16384 + (y + 64) * 128 + (z + 64)
-  const at = (i: number, axis: number) => Math.floor(sphere[i * 3 + axis] / cell)
+/**
+ * Links nodes to their nearest neighbours, looking no further than `reach`.
+ * Returns pairs of node indices. Pass `only` to link some of the nodes.
+ */
+export function connect(
+  positions: ArrayLike<number>, neighbours: number, reach: number, only?: number[],
+) {
+  const total = positions.length / 3
+  const ids = only ?? Array.from({ length: total }, (_, i) => i)
+  const cellOf = (i: number, axis: number) => Math.floor(positions[i * 3 + axis] / reach)
+  const key = (x: number, y: number, z: number) => ((x + 512) * 1024 + y + 512) * 1024 + z + 512
   const grid = new Map<number, number[]>()
-  for (let i = 0; i < count; i++) {
-    const k = key(at(i, 0), at(i, 1), at(i, 2))
+  for (const i of ids) {
+    const k = key(cellOf(i, 0), cellOf(i, 1), cellOf(i, 2))
     const bucket = grid.get(k)
     if (bucket) bucket.push(i)
     else grid.set(k, [i])
@@ -45,21 +51,22 @@ function connect({ count, sphere }: NodeData, neighbours: number) {
 
   const pairs: number[] = []
   const seen = new Set<number>()
-  for (let i = 0; i < count; i++) {
+  for (const i of ids) {
     const near: [number, number][] = []
     for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++)
         for (let dz = -1; dz <= 1; dz++)
-          for (const j of grid.get(key(at(i, 0) + dx, at(i, 1) + dy, at(i, 2) + dz)) ?? []) {
+          for (const j of grid.get(key(cellOf(i, 0) + dx, cellOf(i, 1) + dy, cellOf(i, 2) + dz)) ?? []) {
             if (j === i) continue
-            const x = sphere[i * 3] - sphere[j * 3]
-            const y = sphere[i * 3 + 1] - sphere[j * 3 + 1]
-            const z = sphere[i * 3 + 2] - sphere[j * 3 + 2]
-            near.push([x * x + y * y + z * z, j])
+            const x = positions[i * 3] - positions[j * 3]
+            const y = positions[i * 3 + 1] - positions[j * 3 + 1]
+            const z = positions[i * 3 + 2] - positions[j * 3 + 2]
+            const d = x * x + y * y + z * z
+            if (d < reach * reach) near.push([d, j])
           }
     near.sort((a, b) => a[0] - b[0])
     for (const [, j] of near.slice(0, neighbours)) {
-      const id = Math.min(i, j) * count + Math.max(i, j)
+      const id = Math.min(i, j) * total + Math.max(i, j)
       if (seen.has(id)) continue
       seen.add(id)
       pairs.push(i, j)
@@ -79,7 +86,7 @@ function toGeometries(nodes: NodeData, neighbours: number) {
   points.setAttribute('aRand', attr(nodes.rand, 1))
 
   // Each line vertex carries its own node's data, so lines follow nodes exactly.
-  const pairs = connect(nodes, neighbours)
+  const pairs = connect(nodes.sphere, neighbours, 6 / Math.sqrt(nodes.count))
   const pick = (src: Float32Array, size: number) => {
     const out = new Float32Array(pairs.length * size)
     pairs.forEach((n, v) => {
@@ -174,22 +181,6 @@ export function buildNetwork(count: number) {
     }
   })
   return toGeometries(nodes, 3)
-}
-
-/** The small dense cluster the camera flies to. It keeps its shape. */
-export function buildCluster(count: number, radius: number) {
-  const rnd = random(23)
-  const nodes = allocate(count)
-  const p = new THREE.Vector3()
-  for (let i = 0; i < count; i++) {
-    direction(i, count, p).multiplyScalar(radius * (0.35 + 0.65 * Math.cbrt(rnd())))
-    p.toArray(nodes.sphere, i * 3)
-    nodes.delay[i] = 0.5
-    nodes.rand[i] = rnd()
-  }
-  nodes.brain.set(nodes.sphere)
-  nodes.ultron.set(nodes.sphere)
-  return toGeometries(nodes, 4)
 }
 
 /** Thin broken rings around the calm sphere. */

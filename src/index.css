@@ -13,12 +13,23 @@
   }
 }
 
+/* A long jump: the page dips to black, moves, then fades back in. */
+.jump-fade {
+  transition: opacity 400ms var(--ease-out-soft);
+}
+.is-jumping .jump-fade {
+  opacity: 0;
+}
+
 /* Named text styles from the landing-page-design skill. */
 @utility heading-1 {
   @apply text-4xl font-semibold tracking-tight md:text-6xl;
 }
 @utility heading-2 {
   @apply text-4xl font-semibold tracking-tight md:text-5xl;
+}
+@utility heading-4 {
+  @apply text-3xl font-semibold tracking-tight;
 }
 @utility title-2 {
   @apply text-lg font-medium;
@@ -42,6 +53,10 @@
   @apply text-xs font-medium;
 }
 
+@utility caption-5 {
+  @apply text-xs font-normal;
+}
+
 @utility heading-fade {
   background: linear-gradient(to right, #fff, #9b9b9b);
   background-clip: text;
@@ -55,9 +70,18 @@
   }
 }
 
+@utility button-main {
+  @apply button-md inline-flex min-h-11 items-center rounded-lg bg-white px-3 py-2 text-black transition-[background-color,scale] duration-300 ease-out-soft hover:bg-[#FFD9A3] active:scale-[0.98];
+}
+@utility button-quiet {
+  @apply button-md inline-flex min-h-11 items-center rounded-lg bg-white/10 px-3 py-2 text-white transition-[background-color,scale] duration-300 ease-out-soft hover:bg-white/20 active:scale-[0.98];
+}
+
 /* One full screen of text over the scene, anchored to the lower left. */
 @utility stage {
-  @apply fixed inset-0 z-10 mx-auto flex max-w-[1280px] items-end justify-between gap-8 px-6 pb-12 md:pb-16;
+  @apply fixed inset-0 z-10 flex items-end justify-between gap-8 pb-12 md:pb-16;
+  /* Full width, so the project labels can be placed anywhere on screen. */
+  padding-inline: max(24px, calc((100% - 1232px) / 2));
 }
 
 .skip {
@@ -69,7 +93,8 @@
 }
 
 .rise {
-  animation: rise 700ms var(--ease-out-soft) both;
+  /* Not `both`: a held transform would trap the full screen menu inside the navbar. */
+  animation: rise 700ms var(--ease-out-soft) backwards;
 }
 @keyframes rise {
   from {
@@ -85,5 +110,189 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/* The route line. --route runs from 0 at the start to 1 at Contact. */
+.route-track {
+  position: absolute;
+  top: 16px;
+  /* The line joins the centres of the first and last of seven equal columns. */
+  left: calc(8px + (100% - 16px) / 14);
+  right: calc(8px + (100% - 16px) / 14);
+  height: 2px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.18);
+}
+.route-track-phone {
+  position: relative;
+  inset: auto;
+  margin: 8px 8px 4px;
+}
+.route-fill,
+.route-signal {
+  position: absolute;
+  inset: 0;
+  transition: background-color 500ms var(--ease-out-soft);
+}
+.route-fill {
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(var(--route, 0));
+  transform-origin: left;
+}
+.route-signal {
+  transform: translateX(calc(var(--route, 0) * 100%));
+}
+.route-signal i {
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 12px 3px var(--accent);
+}
+.route-stop {
+  @apply flex flex-col items-center gap-1 rounded-lg px-1 pt-1 pb-1 text-[#A8A8A8] transition-colors duration-300 ease-out-soft;
+}
+.route-stop:hover,
+.route-stop[data-reached='true'] {
+  color: #fff;
+}
+.route-stop[aria-current] {
+  color: var(--accent);
+}
+.route-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  border: 2px solid #6a6a6a;
+  background: #181818;
+  transition: border-color 300ms var(--ease-out-soft), background-color 300ms var(--ease-out-soft);
+}
+.route-stop[data-reached='true'] .route-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.menu-toggle {
+  @apply relative size-11 rounded-lg;
+}
+.menu-toggle span {
+  position: absolute;
+  left: 12px;
+  top: 21px;
+  width: 20px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #fff;
+  transform: translateY(-4px);
+  transition: transform 500ms var(--ease-out-soft);
+}
+.menu-toggle span + span {
+  transform: translateY(4px);
+}
+.menu-toggle[aria-expanded='true'] span {
+  transform: rotate(45deg);
+}
+.menu-toggle[aria-expanded='true'] span + span {
+  transform: rotate(-45deg);
+}
+.route-menu {
+  @apply fixed inset-0 overflow-y-auto bg-black/85 px-6 pt-32 pb-12 opacity-0 backdrop-blur-2xl transition-[opacity,visibility] duration-500 ease-out-soft;
+  visibility: hidden;
+}
+.route-menu[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+}
+.route-menu-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 500ms var(--ease-out-soft), transform 500ms var(--ease-out-soft);
+}
+.route-menu[data-open='true'] .route-menu-item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 60ms);
+}
+
+.tagline-word {
+  transition: opacity 500ms var(--ease-out-soft);
+}
+
+/* The campus shot. It sits over the 3D scene and under the text. */
+.campus {
+  @apply pointer-events-none fixed inset-x-0 top-12 h-[62svh];
+}
+.campus-light {
+  @apply absolute inset-0;
+  --open: 0;
+  /* A soft circle that grows out of the clock face. */
+  mask-image: radial-gradient(circle at 50% 34%, #000 calc(var(--open) * 170vmax - 50vmax), transparent calc(var(--open) * 170vmax));
+}
+.campus-photo,
+.campus-film {
+  @apply absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 ease-out-soft;
+  /* On phones it sits below the navbar and fades into the black behind the text. */
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent);
+}
+/* Solid black behind the faded edges, so the glowing tower can't show through them. */
+.campus:is([data-photo='true'], [data-film='true']) .campus-light {
+  background: #000;
+}
+.campus[data-photo='true'] .campus-photo,
+.campus[data-film='true'] .campus-film {
+  opacity: 1;
+}
+.campus-panel {
+  @apply max-w-[480px] rounded-2xl border border-white/10 bg-[#181818]/85 p-4;
+  margin-inline: -8px;
+}
+@media (min-width: 768px) {
+  .campus {
+    top: 0;
+    height: 100%;
+  }
+  .campus-photo,
+  .campus-film {
+    mask-image: none;
+    /* Narrower screens crop the right side, which keeps the tower clear of the text. */
+    object-position: 15% 50%;
+  }
+  .campus-panel {
+    @apply p-6;
+    margin-inline: -24px;
+  }
+}
+
+/* Project buttons: a swipeable row on phones, labels on the stars otherwise. */
+.star-list {
+  @apply -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 py-1;
+  scrollbar-width: none;
+}
+.star-item {
+  flex: none;
+}
+.star {
+  @apply min-h-11 rounded-lg bg-[#181818]/80 px-3 py-2 whitespace-nowrap text-[#C9C9C9] transition-colors duration-300 ease-out-soft hover:text-white;
+}
+.star[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+@media (min-width: 768px) {
+  .star-list {
+    @apply m-0 block overflow-visible p-0;
+  }
+  .star-item {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+  .star {
+    transform: translate(-50%, 24px);
   }
 }

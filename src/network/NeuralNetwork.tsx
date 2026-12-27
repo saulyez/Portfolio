@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { scroll } from '../world/scroll'
-import { CLUSTER, layoutFor } from '../world/path'
-import { buildCluster, buildNetwork, buildRing } from './shapes'
+import { STOPS } from '../journey'
+import { layoutFor } from '../world/path'
+import { view } from '../world/view'
+import { buildNetwork, buildRing } from './shapes'
 import {
   CORE_FRAG, CORE_VERT, LINE_FRAG, LINE_VERT, NODE_FRAG, NODE_VERT, RING_FRAG, RING_VERT,
 } from './shaders'
@@ -31,6 +32,8 @@ function createMaterials() {
     uHover: { value: 0 },
     uPointer: { value: new THREE.Vector2() },
     uText: { value: new THREE.Vector2() },
+    uTextOn: { value: 1 },
+    uFloor: { value: -100 },
     uPixel: { value: 900 },
     uPulse: { value: 0 },
   }
@@ -53,8 +56,6 @@ function createMaterials() {
     shared,
     nodes: make(NODE_VERT, NODE_FRAG, one()),
     lines: make(LINE_VERT, LINE_FRAG, one()),
-    clusterNodes: make(NODE_VERT, NODE_FRAG, one()),
-    clusterLines: make(LINE_VERT, LINE_FRAG, one()),
     ring: make(RING_VERT, RING_FRAG, { uOpacity: { value: 1 } }),
     core: make(CORE_VERT, CORE_FRAG, {
       uOpacity: { value: 1 },
@@ -71,13 +72,11 @@ interface Props {
 
 export function NeuralNetwork({ count, still }: Props) {
   const network = useMemo(() => buildNetwork(count), [count])
-  const cluster = useMemo(() => buildCluster(260, 0.2), [])
   const rings = useMemo(() => RINGS.map((r, i) => buildRing(r.radius, r.segments, 40 + i)), [])
   const mats = useMemo(createMaterials, [])
 
   const place = useRef<THREE.Group>(null)
   const spin = useRef<THREE.Group>(null)
-  const clusterRef = useRef<THREE.Group>(null)
   const ringRefs = useRef<(THREE.Group | null)[]>([])
   const pointer = useRef({ x: 0, y: 0, active: 0 })
   const time = useRef({ now: 0, pulse: 0 })
@@ -104,16 +103,22 @@ export function NeuralNetwork({ count, still }: Props) {
   }, [still])
 
   useFrame(({ camera, size, gl }, delta) => {
-    if (!place.current || !spin.current || !clusterRef.current) return
+    if (!place.current || !spin.current) return
     const dt = Math.min(delta, 0.05)
     const T = time.current
     const { shared } = mats
     if (!still) T.now += dt
 
     const layout = layoutFor(size.width, size.height)
-    const progress = still ? 0 : scroll.current
-    const enter = THREE.MathUtils.smoothstep(progress, 0.12, 0.7)
-    const calm = THREE.MathUtils.smoothstep(progress, 0, 0.3)
+    const { index, flight } = view.at
+    const last = STOPS.length - 1
+    // The network opens the journey, then returns at the end as the rising sun.
+    const isSun = index >= last - 1
+    const rise = index === last ? 1 : isSun ? THREE.MathUtils.smoothstep(flight, 0.3, 1) : 0
+    place.current.visible = index === 0 || rise > 0
+    if (!place.current.visible) return
+    const enter = isSun ? 0 : THREE.MathUtils.smoothstep(flight, 0.05, 0.4)
+    const calm = isSun ? 1 : THREE.MathUtils.smoothstep(flight, 0, 0.25)
     const loop = still ? 0 : (clock.hold ?? T.now % LOOP)
     const w = weights(loop, calm)
     const wake = still ? 1 : Math.min(T.now / 2.5, 1)
@@ -128,14 +133,24 @@ export function NeuralNetwork({ count, still }: Props) {
     shared.uPixel.value = size.height * gl.getPixelRatio()
 
     shared.uText.value.set(...layout.text)
+    shared.uTextOn.value = view.text
 
     const p = pointer.current
     const ease = 1 - Math.exp(-dt * 4)
     shared.uPointer.value.x += (p.x - shared.uPointer.value.x) * ease
     shared.uPointer.value.y += (p.y - shared.uPointer.value.y) * ease
-    shared.uHover.value += (p.active * (1 - enter) - shared.uHover.value) * ease
+    shared.uHover.value += (p.active * (isSun ? 0 : 1 - enter) - shared.uHover.value) * ease
 
-    place.current.position.set(...layout.centre)
+    if (isSun) {
+      const [x, y, z] = STOPS[last].origin
+      place.current.position.set(x, y - 2.6 + rise * 4.5, z - 5)
+      place.current.scale.setScalar(1.75)
+      shared.uFloor.value = y
+    } else {
+      place.current.position.set(...layout.centre)
+      place.current.scale.setScalar(1)
+      shared.uFloor.value = -100
+    }
     place.current.rotation.y = shared.uPointer.value.x * 0.22 * (1 - enter)
     place.current.rotation.x = -shared.uPointer.value.y * 0.16 * (1 - enter)
     spin.current.rotation.y += dt * (still ? 0 : 0.1 + 0.06 * w.ultron)
@@ -143,19 +158,8 @@ export function NeuralNetwork({ count, still }: Props) {
 
     shared.uDist.value = camera.position.distanceTo(place.current.position)
 
-    clusterRef.current.position.set(...CLUSTER).add(place.current.position)
-    clusterRef.current.rotation.y = T.now * 0.12
-    const boost = 0.3 + enter * 1.1
-    mats.clusterNodes.uniforms.uBoost.value = boost
-    mats.clusterLines.uniforms.uBoost.value = boost
-    mats.clusterNodes.uniforms.uOpacity.value = enter
-    mats.clusterLines.uniforms.uOpacity.value = enter
-    // The shell dims once the camera is inside, so the cluster and text stand out.
-    mats.nodes.uniforms.uOpacity.value = 1 - enter * 0.45
-    mats.lines.uniforms.uOpacity.value = 1 - enter * 0.55
-
     const calmShare = w.sphere * THREE.MathUtils.smoothstep(wake, 0.6, 1)
-    mats.ring.uniforms.uOpacity.value = calmShare * 0.42 * (1 - enter)
+    mats.ring.uniforms.uOpacity.value = isSun ? 0 : calmShare * 0.42 * (1 - enter)
     ringRefs.current.forEach((ring, i) => {
       if (!ring) return
       ring.rotation.y += dt * (still ? 0 : RINGS[i].speed)
@@ -164,8 +168,8 @@ export function NeuralNetwork({ count, still }: Props) {
 
     const core = mats.core.uniforms
     const beat = 1 + 0.06 * Math.sin(T.now * 1.6) + 0.05 * w.ultron * Math.sin(T.now * 2.7)
-    core.uSize.value = (0.5 + 0.12 * w.brain) * beat
-    core.uOpacity.value = THREE.MathUtils.smoothstep(wake, 0, 0.12) * (1 - enter)
+    core.uSize.value = (0.5 + 0.12 * w.brain) * beat * place.current.scale.x
+    core.uOpacity.value = THREE.MathUtils.smoothstep(wake, 0, 0.12) * (isSun ? rise : 1 - enter)
     core.uColor.value.set(0, 0, 0)
       .addScaledVector(AMBER, w.sphere)
       .addScaledVector(PALE, w.brain)
@@ -189,10 +193,6 @@ export function NeuralNetwork({ count, still }: Props) {
         <mesh material={mats.core} frustumCulled={false}>
           <planeGeometry args={[2, 2]} />
         </mesh>
-      </group>
-      <group ref={clusterRef}>
-        <lineSegments geometry={cluster.lines} material={mats.clusterLines} frustumCulled={false} />
-        <points geometry={cluster.points} material={mats.clusterNodes} frustumCulled={false} />
       </group>
     </>
   )

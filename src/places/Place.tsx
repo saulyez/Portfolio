@@ -1,0 +1,84 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { buildAmount, STOPS } from '../journey'
+import { LINE_FRAG, NODE_FRAG } from '../network/shaders'
+import { layoutFor } from '../world/path'
+import { view } from '../world/view'
+import { PLACE_LINE_VERT, PLACE_NODE_VERT } from './shaders'
+import type { PlaceGeometry } from './sketch'
+
+interface Props {
+  stop: number
+  geometry: PlaceGeometry
+  /** The place's two colours, main and highlight. */
+  colors: readonly [string, string]
+  still: boolean
+}
+
+const between = (a: number, b: number) =>
+  new THREE.Vector3(...STOPS[b].origin).sub(new THREE.Vector3(...STOPS[a].origin)).setLength(7)
+
+/** Draws one place, and pours it in from its neighbours as the camera travels. */
+export function Place({ stop, geometry, colors, still }: Props) {
+  const group = useRef<THREE.Group>(null)
+  const [base, accent] = colors
+  const { shared, nodes, lines, before, after } = useMemo(() => {
+    const shared = {
+      uTime: { value: 0 },
+      uBuild: { value: 0 },
+      uDist: { value: 9 },
+      uTextOn: { value: 1 },
+      uText: { value: new THREE.Vector2() },
+      uFrom: { value: new THREE.Vector3() },
+      uBase: { value: new THREE.Color(base) },
+      uAccent: { value: new THREE.Color(accent) },
+      uPixel: { value: 900 },
+      uPulse: { value: 0 },
+      uOpacity: { value: 1 },
+      uBoost: { value: 1.25 },
+    }
+    const make = (vertexShader: string, fragmentShader: string) =>
+      new THREE.ShaderMaterial({
+        vertexShader, fragmentShader, uniforms: shared, transparent: true,
+        depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+      })
+    return {
+      shared,
+      nodes: make(PLACE_NODE_VERT, NODE_FRAG),
+      lines: make(PLACE_LINE_VERT, LINE_FRAG),
+      before: between(stop, stop - 1),
+      after: stop < STOPS.length - 1 ? between(stop, stop + 1) : new THREE.Vector3(),
+    }
+  }, [stop, base, accent])
+
+  useEffect(() => () => {
+    geometry.points.dispose()
+    geometry.lines.dispose()
+  }, [geometry])
+
+  useFrame(({ camera, size, gl }, delta) => {
+    if (!group.current) return
+    const build = buildAmount(stop, view.at)
+    group.current.visible = build > 0.001
+    if (!group.current.visible) return
+    if (!still) {
+      const dt = Math.min(delta, 0.05)
+      shared.uTime.value += dt
+      shared.uPulse.value += dt * 0.1
+    }
+    shared.uBuild.value = build
+    shared.uFrom.value.copy(view.at.index < stop ? before : after)
+    shared.uDist.value = camera.position.distanceTo(group.current.position)
+    shared.uTextOn.value = view.text
+    shared.uText.value.set(...layoutFor(size.width, size.height).text)
+    shared.uPixel.value = size.height * gl.getPixelRatio()
+  })
+
+  return (
+    <group ref={group} position={STOPS[stop].origin} visible={false}>
+      <lineSegments geometry={geometry.lines} material={lines} frustumCulled={false} />
+      <points geometry={geometry.points} material={nodes} frustumCulled={false} />
+    </group>
+  )
+}
