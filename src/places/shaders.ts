@@ -6,6 +6,57 @@ const COMMON = /* glsl */ `
   varying vec3 vColor;
   varying float vLight;
 
+  #ifdef STARS
+  uniform float uPick[STARS], uLight[STARS];
+  uniform vec3 uStars[STARS], uMove[STARS];
+  attribute vec3 aShape, aOwner;
+  attribute vec2 aPart;
+
+  float ease(float x) {
+    x = clamp(x, 0.0, 1.0);
+    return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+  }
+
+  // Moves a node of the project constellation and returns its brightness.
+  // aOwner: its star, the star at the other end of a line, and how far along.
+  // aPart: 0 ball, 1 shape, 2 constellation line, 3 shared tech line, then its strength.
+  float constellation(inout vec3 p) {
+    int a = int(aOwner.x + 0.5);
+    int b = int(aOwner.y + 0.5);
+    float along = aOwner.z;
+    float pickA = clamp(uPick[a], 0.0, 1.0);
+    float pickB = clamp(uPick[b], 0.0, 1.0);
+
+    if (aPart.x > 1.5) {
+      p += mix(uMove[a], uMove[b], along);
+      // Leave room for the shape at the picked end.
+      float clear = 1.0 - pickA * smoothstep(0.34, 0.14, along) - pickB * smoothstep(0.66, 0.86, along);
+      float light = mix(uLight[a], uLight[b], along);
+      if (aPart.x < 2.5) return light * clear;
+      // Pulses run outward from the picked project.
+      float away = pickA >= pickB ? along : 1.0 - along;
+      float pulse = pow(1.0 - fract(away * 1.2 - uTime * 0.32), 7.0);
+      return max(pickA, pickB) * aPart.y * clear * (0.75 + 3.2 * pulse);
+    }
+
+    // Nodes leave one after another, drifting like liquid on the way.
+    float m = ease(pickA * 1.5 - aRand * 0.5);
+    float turn = 0.42 * sin(uTime * 0.55);
+    vec3 s = aShape;
+    vec3 star = uStars[a];
+    s.xz = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * s.xz;
+    vec3 ball = p - star;
+    vec3 drift = vec3(sin(aRand * 40.0 + uTime), cos(aRand * 31.0 + uTime * 0.8), sin(aRand * 23.0 - uTime));
+    p = star + mix(ball, s, m) + uMove[a] + drift * 0.5 * m * (1.0 - m);
+    float shown = aPart.x > 0.5 ? smoothstep(0.0, 0.5, m) : 1.0;
+    #ifdef LINES
+      // The ball's own lines would tangle across the shape.
+      shown = aPart.x > 0.5 ? smoothstep(0.75, 1.0, m) * 2.4 : 1.0 - smoothstep(0.0, 0.3, m);
+    #endif
+    return shown * uLight[a];
+  }
+  #endif
+
   vec4 place() {
     // Nodes pour in from the neighbouring place and settle from the ground up.
     float b = clamp(uBuild * 1.7 - aDelay * 0.7, 0.0, 1.0);
@@ -26,6 +77,10 @@ const COMMON = /* glsl */ `
       p += 0.012 * sin(uTime * 0.7 + position.yzx * 2.0);
     }
 
+    #ifdef STARS
+      life = constellation(p);
+    #endif
+
     // The same liquid drift as the opening network, strongest while loose.
     vec3 sway = vec3(
       sin(position.y * 1.3 - uTime * 0.6 + aRand * 2.0),
@@ -42,7 +97,13 @@ const COMMON = /* glsl */ `
 
     vec4 clip = projectionMatrix * view;
     vec2 screen = clip.xy / max(clip.w, 0.001);
-    float behindText = smoothstep(uText.x + 0.25, uText.x - 0.1, screen.x)
+    #ifdef STARS
+      // The open shape can stand close to the text, so the dimming stops sooner.
+      float reach = 0.02;
+    #else
+      float reach = 0.25;
+    #endif
+    float behindText = smoothstep(uText.x + reach, uText.x - 0.1, screen.x)
       * smoothstep(uText.y + 0.25, uText.y - 0.1, screen.y);
     vLight *= 1.0 - 0.88 * behindText * uTextOn;
     return view;
@@ -55,6 +116,9 @@ export const PLACE_NODE_VERT = /* glsl */ `
   void main() {
     vec4 view = place();
     float size = 0.034 + 0.13 * aGlow;
+    #ifdef STARS
+      if (aPart.x < 0.5) size -= 0.07 * aGlow * uPick[int(aOwner.x + 0.5)];
+    #endif
     gl_PointSize = clamp(size * uPixel / max(-view.z, 0.05), 1.0, uPixel * 0.03);
     vLight *= 0.6 + 2.2 * aGlow + 0.25 * sin(uTime * 1.5 + aRand * 60.0);
     gl_Position = projectionMatrix * view;

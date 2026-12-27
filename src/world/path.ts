@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { focus } from '../places/picked'
 import { STOPS, type Location, type Vec } from '../journey'
 
 interface Layout {
@@ -11,16 +12,22 @@ interface Layout {
   shift: [number, number]
   /** Right and top edge of the text area, in screen units from -1 to 1. */
   text: [number, number]
+  /** How far the camera moves towards the picked project, 0 to 1. */
+  lean: number
+  /** Scales the distance to the projects. Tablets stand closer, so the labels have room. */
+  tall?: number
 }
 
-const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, 0.4] }
-const TALL: Layout = { centre: [0, 0.86, 0], start: 7, back: 1.65, shift: [0, 0.2], text: [2, 0] }
+const PROJECTS = 4
+
+const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, 0.4], lean: 0.05 }
+const TALL: Layout = { centre: [0, 0.86, 0], start: 7, back: 1.65, shift: [0, 0.2], text: [2, 0], lean: 0.05, tall: 0.78 }
 
 export function layoutFor(width: number, height: number): Layout {
   const aspect = width / height
   if (aspect < 0.9) {
     // On short phones the text reaches higher up the screen.
-    return { ...TALL, text: [2, THREE.MathUtils.clamp(920 / height - 1.1, 0, 0.5)] }
+    return { ...TALL, ...(width < 768 && { lean: 0.2, tall: 1 }), text: [2, THREE.MathUtils.clamp(920 / height - 1.1, 0, 0.5)] }
   }
   // Between square and widescreen, step back so the scene still fits.
   const extra = THREE.MathUtils.clamp(1.6 - aspect, 0, 0.7)
@@ -44,8 +51,15 @@ function stand(index: number, hold: number, layout: Layout, outEye: THREE.Vector
   outEye.set(...stop.eye)
   if (stop.eyeEnd) outEye.lerp(bend.set(...stop.eyeEnd), THREE.MathUtils.smoothstep(hold, 0, 1))
   outEye.sub(outLook).multiplyScalar(layout.back * (layout.shift[1] > 0 ? stop.tall ?? 1 : 1)).add(outLook)
+  if (index === PROJECTS) {
+    // Drift towards the picked project. Phones have more room, as no labels sit on the stars.
+    outEye.sub(outLook).multiplyScalar((1 - layout.lean) * (layout.tall ?? 1)).add(outLook)
+    bend.set(...focus).multiplyScalar(layout.lean)
+    outEye.add(bend)
+    outLook.add(bend)
+  }
   // Stepping back must not sink the camera below the ground.
-  if (index !== 4) outEye.y = Math.max(outEye.y, 0.6)
+  if (index !== PROJECTS) outEye.y = Math.max(outEye.y, 0.6)
   bend.set(...stop.origin)
   outEye.add(bend)
   outLook.add(bend)
@@ -53,9 +67,10 @@ function stand(index: number, hold: number, layout: Layout, outEye: THREE.Vector
 
 /** Flies the camera through the journey. */
 export function flyCamera(
-  camera: THREE.PerspectiveCamera, at: Location, width: number, height: number,
+  camera: THREE.PerspectiveCamera, at: Location, width: number, height: number, still: boolean,
 ) {
   const layout = layoutFor(width, height)
+  if (still) layout.lean = 0
   const { index, hold, flight } = at
   stand(index, hold, layout, eye, look)
   // A gentle curve: it starts and ends at rest without rushing through the middle.

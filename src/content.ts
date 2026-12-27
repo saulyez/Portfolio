@@ -1,4 +1,5 @@
 // Text and links for the site. Edit this file to change wording.
+import type { Shape } from './places/projectShapes'
 
 export const LINKS = {
   github: 'https://github.com/saulyez',
@@ -53,6 +54,8 @@ export const EXPERIENCE = {
 
 export interface Project {
   name: string
+  /** What its star turns into. The choices are in places/projectShapes.ts. */
+  shape?: Shape
   kind: string
   body: string
   how: string
@@ -61,16 +64,16 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  { name: 'Threat modelling MCP', kind: 'Proof of concept, lead developer at Lloyds', body: 'Lets engineers create and edit architecture diagrams in plain language from their code editor.', how: 'An MCP server that turns a threat modelling platform into tools an assistant can call.', tech: ['Python', 'MCP', 'GCP'] },
-  { name: 'NLP Compliance Checker', kind: 'Internal tool at Lloyds', body: 'Classifies internal company emails for compliance, which saves about 0.66 of a full time role in manual review.', how: 'NLP with a random forest tuned for precision.', tech: ['Python', 'scikit-learn', 'Blueprism'] },
-  { name: 'Pension Land', kind: 'Lloyds Banking Group hackathon', body: 'A role playing web game where players learn about workplace pensions by talking to AI characters.', how: 'Each character is an AI agent that uses RAG to answer with accurate information from real documents.', tech: ['React', 'JavaScript', 'Vertex AI', 'Gemini', 'Python'], link: 'https://github.com/saulyez/Pension-Land' },
-  { name: 'Marking consistency', kind: 'Education tool', body: 'Flags markers who grade too leniently or too harshly, so module leaders can follow up.', how: 'Nearest neighbour comparison with a dashboard of the top outliers.', tech: ['React', 'Python', 'SQL'], link: 'https://github.com/saulyez/HESS_3' },
-  { name: 'LSTM forecast', kind: 'Time series model at Ancova', body: 'Forecasts market trends from 16 years of data.', how: 'An LSTM neural network, tuned for accuracy and speed.', tech: ['TensorFlow', 'pandas'] },
-  { name: 'Market scraper', kind: 'Data pipeline for Ancova Capital Management', body: 'Gathers market data from Forex Factory and Yahoo Finance for analysis.', how: 'Beautiful Soup scrapers that save to a SQL database. The data is processed to then be fed to machine learning models.', tech: ['Python', 'SQL', 'TensorFlow', 'scikit-learn'] },
-  { name: 'Firewall', kind: 'Networking', body: 'Controls which IP addresses can connect to a server.', how: 'An allow list in front of a multi threaded TCP server.', tech: ['C'], link: 'https://github.com/saulyez/OS-TCP-Server'},
-  { name: 'Image Gen', kind: 'Local AI', body: 'Generates images from a text prompt, on my own computer.', how: 'A Python command line tool that runs the Qwen Image model on my DGX Spark.', tech: ['Python', 'PyTorch', 'Diffusers', 'CUDA'], link: 'https://github.com/saulyez/imagen' },
-  { name: 'Canvas MCP', kind: 'AI Tool', body: 'An MCP server that allows AI agents to gather information about a student\'s academic progress.', how: 'Uses the Canvas LMS API to gather information, and creates an MCP server with FastMCP that allows Claude Code to call tools.', tech: ['Python', 'FastMCP'], link: 'https://github.com/saulyez/canvas-mcp' },
-  { name: 'This portfolio', kind: 'Website', body: 'The site you are scrolling through now.', how: 'The 3D places are drawn in code. The campus is an AI video made from a real photo using my local AI model.', tech: ['React', 'Three.js', 'GLSL'], link: 'https://github.com/saulyez/Portfolio' },
+  { name: 'Threat modelling MCP', shape: 'diagram', kind: 'Proof of concept, lead developer at Lloyds', body: 'Lets engineers create and edit architecture diagrams in plain language from their code editor.', how: 'An MCP server that turns a threat modelling platform into tools an assistant can call.', tech: ['Python', 'MCP', 'GCP'] },
+  { name: 'NLP Compliance Checker', shape: 'envelope', kind: 'Internal tool at Lloyds', body: 'Classifies internal company emails for compliance, which saves about 0.66 of a full time role in manual review.', how: 'NLP with a random forest tuned for precision.', tech: ['Python', 'scikit-learn', 'Blueprism'] },
+  { name: 'Pension Land', shape: 'house', kind: 'Lloyds Banking Group hackathon', body: 'A role playing web game where players learn about workplace pensions by talking to AI characters.', how: 'Each character is an AI agent that uses RAG to answer with accurate information from real documents.', tech: ['React', 'JavaScript', 'Vertex AI', 'Gemini', 'Python'], link: 'https://github.com/saulyez/Pension-Land' },
+  { name: 'Marking consistency', shape: 'bars', kind: 'Education tool', body: 'Flags markers who grade too leniently or too harshly, so module leaders can follow up.', how: 'Nearest neighbour comparison with a dashboard of the top outliers.', tech: ['React', 'Python', 'SQL'], link: 'https://github.com/saulyez/HESS_3' },
+  { name: 'LSTM forecast', shape: 'forecast', kind: 'Time series model at Ancova', body: 'Forecasts market trends from 16 years of data.', how: 'An LSTM neural network, tuned for accuracy and speed.', tech: ['TensorFlow', 'pandas'] },
+  { name: 'Market scraper', shape: 'candles', kind: 'Data pipeline for Ancova Capital Management', body: 'Gathers market data from Forex Factory and Yahoo Finance for analysis.', how: 'Beautiful Soup scrapers that save to a SQL database. The data is processed to then be fed to machine learning models.', tech: ['Python', 'SQL', 'TensorFlow', 'scikit-learn'] },
+  { name: 'Firewall', shape: 'shield', kind: 'Networking', body: 'Controls which IP addresses can connect to a server.', how: 'An allow list in front of a multi threaded TCP server.', tech: ['C'], link: 'https://github.com/saulyez/OS-TCP-Server'},
+  { name: 'Image Gen', shape: 'picture', kind: 'Local AI', body: 'Generates images from a text prompt, on my own computer.', how: 'A Python command line tool that runs the Qwen Image model on my DGX Spark.', tech: ['Python', 'PyTorch', 'Diffusers', 'CUDA'], link: 'https://github.com/saulyez/imagen' },
+  { name: 'Canvas MCP', shape: 'cap', kind: 'AI Tool', body: 'An MCP server that allows AI agents to gather information about a student\'s academic progress.', how: 'Uses the Canvas LMS API to gather information, and creates an MCP server with FastMCP that allows Claude Code to call tools.', tech: ['Python', 'FastMCP'], link: 'https://github.com/saulyez/canvas-mcp' },
+  { name: 'This portfolio', shape: 'browser', kind: 'Website', body: 'The site you are scrolling through now.', how: 'The 3D places are drawn in code. The campus is an AI video made from a real photo using my local AI model.', tech: ['React', 'Three.js', 'GLSL'], link: 'https://github.com/saulyez/Portfolio' },
 ]
 
 export const SKILLS = {

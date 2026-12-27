@@ -5,6 +5,7 @@ import { clockTower } from './clockTower'
 import { forest } from './forest'
 import { ocean } from './ocean'
 import { Place } from './Place'
+import { ProjectStars } from './ProjectStars'
 import type { PlaceGeometry } from './sketch'
 import { stars } from './stars'
 import { volcano } from './volcano'
@@ -37,7 +38,10 @@ export function Places({ density, still }: { density: number; still: boolean }) 
     return () => window.clearTimeout(timer)
   }, [density])
 
-  return list.map((geometry, i) => (
+  return <>
+    {list.map((geometry, i) => (
     <Place key={PLACES[i].colors[0]} stop={i + 1} geometry={geometry} colors={PLACES[i].colors} still={still} />
-  ))
+    ))}
+    {list.length === PLACES.length && <ProjectStars density={density} colors={PLACES[3].colors} still={still} />}
+  </>
 }

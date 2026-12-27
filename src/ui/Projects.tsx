@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PROJECTS } from '../content'
 import { STOPS } from '../journey'
+import { pick } from '../places/picked'
 import { starSpots } from '../places/starSpots'
 import { Stop } from './Stop'
 
@@ -15,7 +16,7 @@ export function Projects() {
         <ul className="star-list" aria-label="Choose a project">
           {PROJECTS.map((p, i) => (
             <li key={p.name} ref={(el) => { starSpots[i] = el }} className="star-item">
-              <button type="button" aria-pressed={i === picked} onClick={() => setPicked(i)} className="star focus-ring button-sm">
+              <button type="button" aria-pressed={i === picked} onClick={() => { setPicked(i); pick(i) }} className="star focus-ring button-sm">
                 {p.name}
               </button>
             </li>
