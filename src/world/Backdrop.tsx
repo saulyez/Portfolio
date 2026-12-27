@@ -43,7 +43,7 @@ export function Backdrop() {
   const [webgl] = useState(hasWebGL)
   const still = useSyncExternalStore(subscribe, () => motionQuery.matches)
   return (
-    <div className="fixed inset-0" aria-hidden="true">
+    <div className="jump-fade fixed inset-0" aria-hidden="true">
       {webgl ? (
         <Fallback>
           <Suspense fallback={null}>

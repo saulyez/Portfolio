@@ -4,7 +4,7 @@ const f = (n: number) => n.toFixed(3)
 const ramp = ([a, b]: readonly [number, number]) => `ramp(${f(a)}, ${f(b)}, t)`
 
 const COMMON = /* glsl */ `
-  uniform float uTime, uLoop, uWake, uCalm, uDist, uAspect, uHover;
+  uniform float uTime, uLoop, uWake, uCalm, uDist, uAspect, uHover, uTextOn, uFloor;
   uniform vec2 uPointer, uText;
   attribute vec3 aBrain, aUltron;
   attribute float aDelay, aRand;
@@ -59,7 +59,9 @@ const COMMON = /* glsl */ `
     // Dim whatever passes behind the text in the lower left.
     float behindText = smoothstep(uText.x + 0.2, uText.x - 0.1, screen.x)
       * smoothstep(uText.y + 0.2, uText.y - 0.1, screen.y);
-    vLight *= 1.0 - 0.82 * behindText;
+    vLight *= 1.0 - 0.82 * behindText * uTextOn;
+    // At the last stop the network is the sun, cut off by the sea.
+    vLight *= smoothstep(uFloor - 0.05, uFloor + 0.2, (modelMatrix * vec4(p, 1.0)).y);
 
     vec2 toPointer = (screen - uPointer) * vec2(uAspect, 1.0);
     vLight *= 1.0 + uHover * 1.6 * smoothstep(0.42, 0.0, length(toPointer));

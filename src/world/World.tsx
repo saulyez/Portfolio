@@ -1,11 +1,14 @@
-import { useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useRef, useState } from 'react'
+import { Canvas, invalidate, useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import type { PerspectiveCamera } from 'three'
 import { NeuralNetwork } from '../network/NeuralNetwork'
 import { clock } from '../network/timeline'
 import { flyCamera } from './path'
-import { scroll } from './scroll'
+import { Places } from '../places/Places'
+import { StarTracker } from '../places/StarTracker'
+import { onScroll } from './scroll'
+import { updateView, view } from './view'
 
 /** Quality steps, best first. The scene moves down one when frames run slow. */
 const TIERS = [
@@ -17,8 +20,11 @@ const TIERS = [
 
 function CameraRig({ still }: { still: boolean }) {
   useFrame(({ camera, size }) => {
-    flyCamera(camera as PerspectiveCamera, still ? 0 : scroll.current, size.width, size.height)
+    updateView(still)
+    flyCamera(camera as PerspectiveCamera, view.at, size.width, size.height)
   }, -1)
+  // With reduced motion the scene only redraws when the page moves.
+  useEffect(() => (still ? onScroll(() => invalidate()) : undefined), [still])
   return null
 }
 
@@ -44,7 +50,10 @@ function FrameWatch({ onSlow }: { onSlow: () => void }) {
 }
 
 export default function World({ still }: { still: boolean }) {
-  const [tier, setTier] = useState(0)
+  const [tier, setTier] = useState(() => {
+    const forced = import.meta.env.DEV && new URLSearchParams(window.location.search).get('tier')
+    return forced ? Number(forced) : 0
+  })
   const [phone] = useState(() => window.matchMedia('(max-width: 767px), (pointer: coarse)').matches)
   const { dpr, nodes, bloom, smooth } = TIERS[tier]
   const count = Math.round((phone ? 1800 : 5000) * nodes)
@@ -53,7 +62,7 @@ export default function World({ still }: { still: boolean }) {
     <Canvas
       dpr={[1, dpr]}
       frameloop={still ? 'demand' : 'always'}
-      camera={{ fov: 40, near: 0.01, far: 30, position: [0, 0, 4.1] }}
+      camera={{ fov: 40, near: 0.01, far: 80, position: [0, 0, 4.1] }}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.setClearColor('#000000')
@@ -63,6 +72,8 @@ export default function World({ still }: { still: boolean }) {
       <CameraRig still={still} />
       {!still && <FrameWatch onSlow={() => setTier((t) => Math.min(t + 1, TIERS.length - 1))} />}
       <NeuralNetwork count={count} still={still} />
+      <Places density={(phone ? 0.5 : 1) * (nodes < 1 ? 0.6 : 1)} still={still} />
+      <StarTracker />
       {bloom && (
         <EffectComposer multisampling={smooth}>
           <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.12} luminanceSmoothing={0.3} radius={0.7} />
