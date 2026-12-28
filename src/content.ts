@@ -9,7 +9,6 @@ export const LINKS = {
 export const HERO = {
   heading: ["Saul Ye", 'AI & ML Engineer'],
   sub: "I'm a final year AI and Computer Science student. Passionate about building software to automate repetitive work, and using AI to solve real world problems.",
-  cta: 'Contact me',
   hint: 'Scroll to enter',
 }
 
@@ -29,7 +28,6 @@ export const EDUCATION = {
     where: 'University of Birmingham, 2023 to 2027',
     detail: 'Predicted First Class Honours. Top modules: Object Oriented Programming (86%), Data Structures and Algorithms (79%) and Artificial Intelligence (73%).',
   },
-  credit: 'Photo by Nick Robinson. Camera movement made with AI, using MiniMax H3.',
   earlier: [
     { name: 'Kaplan, foundation year', detail: '2023, First Class with Distinction' },
     { name: 'Saint Mary, IB Diploma', detail: '2008 to 2021, highest IB marks in my cohort' },
