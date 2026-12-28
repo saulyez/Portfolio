@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { ABOUT, CONTACT, EDUCATION, EXPERIENCE, LINKS, SKILLS, TAGLINE } from '../content'
+import { ABOUT, CONTACT, EDUCATION, EXPERIENCE, LINKS, TAGLINE } from '../content'
 import { locate, STOPS, type Location } from '../journey'
 import { onScroll } from '../world/scroll'
 import { reduced, Stop } from './Stop'
@@ -9,9 +9,9 @@ const ramp = (x: number, a: number, b: number) => Math.min(Math.max((x - a) / (b
 export function About() {
   return (
     <Stop index={1}>
-      <div className="max-w-[480px]">
+      <div className="column">
         <h2 id="about-title" className="heading-2 heading-fade text-balance">{ABOUT.title}</h2>
-        {ABOUT.body.map((p) => <p key={p} className="body-3 mt-4 text-pretty text-[#C9C9C9]">{p}</p>)}
+        {ABOUT.body.map((p) => <p key={p} className="body-3 mt-4 text-pretty text-[#C9C9C9] short:mt-2">{p}</p>)}
       </div>
     </Stop>
   )
@@ -20,13 +20,13 @@ export function About() {
 export function Education() {
   const { main, earlier } = EDUCATION
   return (
-    <Stop index={2}>
+    <Stop index={2} className="low:pb-4">
       <div className="campus-panel">
-        <h2 id="education-title" className="heading-2 heading-fade text-balance">{EDUCATION.title}</h2>
-        <h3 className="title-2 mt-4 text-white">{main.name}</h3>
+        <h2 id="education-title" className="heading-2 heading-fade text-balance low:text-2xl">{EDUCATION.title}</h2>
+        <h3 className="title-2 mt-4 text-white short:mt-2 low:mt-2 low:text-base">{main.name}</h3>
         <p className="caption-2 mt-1" style={{ color: STOPS[2].accent }}>{main.where}</p>
-        <p className="body-3 mt-2 text-pretty text-[#C9C9C9]">{main.detail}</p>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        <p className="body-3 mt-2 text-pretty low:text-sm text-[#C9C9C9]">{main.detail}</p>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 short:mt-2 short:grid-cols-2 low:mt-2 low:grid-cols-2">
           {earlier.map((e) => (
             <li key={e.name}>
               <h3 className="title-4 text-white">{e.name}</h3>
@@ -34,11 +34,14 @@ export function Education() {
             </li>
           ))}
         </ul>
-        <p className="caption-5 mt-4 text-pretty text-[#A8A8A8]">{EDUCATION.credit}</p>
+        <p className="caption-5 mt-4 text-pretty text-[#A8A8A8] short:mt-2 low:mt-2">{EDUCATION.credit}</p>
       </div>
     </Stop>
   )
 }
+
+/** The first job slides up, then the text returns to the top for the second to do the same. */
+const slidePerJob = (hold: number) => ramp(hold, 0.2, 0.38) - ramp(hold, 0.42, 0.58) + ramp(hold, 0.68, 0.92)
 
 export function Experience() {
   const jobs = useRef<(HTMLElement | null)[]>([])
@@ -55,10 +58,10 @@ export function Experience() {
     })
   }, [])
   return (
-    <Stop index={3} onMove={swap}>
-      <div className="max-w-[480px]">
+    <Stop index={3} onMove={swap} slide={slidePerJob}>
+      <div className="column">
         <h2 id="experience-title" className="heading-2 heading-fade text-balance">{EXPERIENCE.title}</h2>
-        <div className="mt-4 grid">
+        <div className="mt-4 grid short:mt-2">
           {EXPERIENCE.jobs.map((job, i) => (
             <article key={job.role} ref={(el) => { jobs.current[i] = el }} className="col-start-1 row-start-1">
               <h3 className="title-2 text-balance text-white">{job.role}</h3>
@@ -67,24 +70,6 @@ export function Experience() {
             </article>
           ))}
         </div>
-      </div>
-    </Stop>
-  )
-}
-
-export function Skills() {
-  return (
-    <Stop index={5}>
-      <div className="max-w-[480px]">
-        <h2 id="skills-title" className="heading-2 heading-fade text-balance">{SKILLS.title}</h2>
-        <dl className="mt-4 grid gap-3">
-          {SKILLS.groups.map((g) => (
-            <div key={g.name}>
-              <dt className="title-4" style={{ color: STOPS[5].accent }}>{g.name}</dt>
-              <dd className="body-3 text-pretty text-[#E2E2E2]">{g.items.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </Stop>
   )
@@ -120,7 +105,7 @@ export function Tagline() {
 export function Contact() {
   return (
     <Stop index={6}>
-      <div className="max-w-[480px]">
+      <div className="column">
         <h2 id="contact-title" className="heading-1 heading-fade">{CONTACT.title}</h2>
         <p className="body-3 mt-4 text-pretty text-[#C9C9C9]">{CONTACT.body}</p>
         <div className="mt-6 flex flex-wrap items-center gap-4">

@@ -4,8 +4,11 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import type { PerspectiveCamera } from 'three'
 import { NeuralNetwork } from '../network/NeuralNetwork'
 import { clock } from '../network/timeline'
+import { textAmount } from '../journey'
 import { flyCamera } from './path'
+import { onChange, updatePicks } from '../places/picked'
 import { Places } from '../places/Places'
+import { onRing, updateRing } from '../places/ring'
 import { StarTracker } from '../places/StarTracker'
 import { onScroll } from './scroll'
 import { updateView, view } from './view'
@@ -19,12 +22,18 @@ const TIERS = [
 ]
 
 function CameraRig({ still }: { still: boolean }) {
-  useFrame(({ camera, size }) => {
+  useFrame(({ camera, size }, delta) => {
     updateView(still)
-    flyCamera(camera as PerspectiveCamera, view.at, size.width, size.height)
+    updatePicks(delta, still)
+    updateRing(textAmount(5, view.at) > 0, delta, still)
+    flyCamera(camera as PerspectiveCamera, view.at, size.width, size.height, still)
   }, -1)
-  // With reduced motion the scene only redraws when the page moves.
-  useEffect(() => (still ? onScroll(() => invalidate()) : undefined), [still])
+  // With reduced motion the scene only redraws when the page moves or a star is picked or dragged.
+  useEffect(() => {
+    if (!still) return
+    const stops = [onScroll(() => invalidate()), onChange(() => invalidate()), onRing(() => invalidate())]
+    return () => stops.forEach((stop) => stop())
+  }, [still])
   return null
 }
 

@@ -8,7 +8,8 @@ import { Hero } from './ui/Hero'
 import { followHash } from './ui/navigate'
 import { Projects } from './ui/Projects'
 import { Route } from './ui/Route'
-import { About, Contact, Education, Experience, Skills, Tagline } from './ui/Stops'
+import { Skills } from './ui/Skills'
+import { About, Contact, Education, Experience, Tagline } from './ui/Stops'
 import { Backdrop } from './world/Backdrop'
 
 function App() {

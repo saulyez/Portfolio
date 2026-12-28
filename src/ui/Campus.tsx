@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { daylightAmount, locate, orbitPosition, snap } from '../journey'
 import { onScroll } from '../world/scroll'
+import { campusFilm } from './campusFilm'
 import { reduced } from './Stop'
 
 const FOLDER = `${import.meta.env.BASE_URL}campus/`
@@ -10,24 +11,30 @@ const FPS = 24
 /**
  * Education: an aerial shot of the campus that the scroll moves through.
  * Daylight opens out of the glowing clock tower, and closes again on the way out.
- * Until the video is ready, or if it never arrives, the tower simply stays.
+ * Computers use a video. Phones and tablets draw its frames themselves, see campusFilm.ts.
+ * A photo shows until either is ready, and stays if it never arrives.
  */
 export function Campus() {
   const layer = useRef<HTMLDivElement>(null)
   const light = useRef<HTMLDivElement>(null)
   const photo = useRef<HTMLImageElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const [box, circle, still, film] = [layer.current, light.current, photo.current, video.current]
-    if (!box || !circle || !still || !film) return
-    const wide = window.matchMedia('(min-width: 768px)').matches
+    const [box, circle, still, film, paper] = [layer.current, light.current, photo.current, video.current, canvas.current]
+    if (!box || !circle || !still || !film || !paper) return
+    const touch = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches
+    const wide = window.matchMedia('(min-width: 768px), (max-height: 540px) and (min-aspect-ratio: 9/10)').matches
     const name = wide ? 'wide' : 'tall'
     const abort = new AbortController()
     let url = ''
     let started = false
+    /** Where the scroll is in the film, 0 to 1, and as a frame. */
+    let point = 0
     let frame = 0
     let shown = -1
+    let drawing: ReturnType<typeof campusFilm> | undefined
 
     const showPhoto = () => {
       still.onload = () => { box.dataset.photo = 'true' }
@@ -39,10 +46,15 @@ export function Campus() {
       try {
         const reply = await fetch(`${FOLDER}${name}.mp4`, { signal: abort.signal })
         if (!reply.ok) return
+        if (touch) {
+          drawing = campusFilm(paper, new Uint8Array(await reply.arrayBuffer()), () => { box.dataset.film = 'true' })
+          drawing.show(point)
+          return
+        }
         url = URL.createObjectURL(await reply.blob())
         film.src = url
       } catch {
-        // Offline or blocked: the glowing tower is the fallback.
+        // Offline or blocked: the photo is the fallback.
       }
     }
 
@@ -59,21 +71,14 @@ export function Campus() {
     film.addEventListener('loadedmetadata', seek)
     film.addEventListener('seeked', seeked)
 
-    // Safari on iPhone only paints a paused video after it has been played once.
-    const prime = () => {
-      if (!url) return
-      film.play().then(() => film.pause()).catch(() => {})
-      window.removeEventListener('touchend', prime)
-    }
-    window.addEventListener('touchend', prime, { passive: true })
-
     const stop = onScroll((progress) => {
       const calm = reduced()
       const at = calm ? snap(locate(progress)) : locate(progress)
       if (!started && (at.index > 0 || at.flight > 0.5) && at.index < 4) {
         started = true
-        if (calm) showPhoto()
-        else void loadFilm()
+        showPhoto()
+        // Nothing can draw the film on phones without this, so don't download it.
+        if (!calm && (!touch || 'VideoDecoder' in window)) void loadFilm()
       }
       const open = daylightAmount(at)
       box.style.visibility = open > 0 ? 'visible' : 'hidden'
@@ -82,16 +87,18 @@ export function Campus() {
       // Without a mask the browser has far less to do, so drop it once fully open.
       circle.style.maskImage = calm || open === 1 ? 'none' : ''
       circle.style.setProperty('--open', String(open))
-      frame = Math.round(orbitPosition(at) * (FRAMES - 1))
+      point = orbitPosition(at)
+      drawing?.show(point)
+      frame = Math.round(point * (FRAMES - 1))
       seek()
     })
 
     return () => {
       stop()
+      drawing?.stop()
       abort.abort()
       film.removeEventListener('loadedmetadata', seek)
       film.removeEventListener('seeked', seeked)
-      window.removeEventListener('touchend', prime)
       if (url) URL.revokeObjectURL(url)
     }
   }, [])
@@ -101,6 +108,7 @@ export function Campus() {
       <div ref={light} className="campus-light">
         <img ref={photo} alt="" className="campus-photo" />
         <video ref={video} muted playsInline preload="auto" tabIndex={-1} className="campus-film" />
+        <canvas ref={canvas} className="campus-film" />
       </div>
     </div>
   )

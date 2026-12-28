@@ -30,6 +30,18 @@ export class Sketch {
     this.rnd = random(seed)
   }
 
+  get size() {
+    return this.tint.length
+  }
+
+  at(id: number): Vec {
+    return [this.pos[id * 3], this.pos[id * 3 + 1], this.pos[id * 3 + 2]]
+  }
+
+  move(id: number, to: Vec) {
+    to.forEach((v, c) => { this.pos[id * 3 + c] = v })
+  }
+
   /** Scales a node count to the current quality level. */
   count(n: number) {
     return Math.round(n * this.density)
@@ -102,7 +114,8 @@ export class Sketch {
       this.dot([x + this.between(-a, a) * 0.85, y + h * this.between(0.2, 0.85), z + b], { tint: 1, glow: 0.35 * this.rnd() })
   }
 
-  finish(neighbours: number, reach: number) {
+  /** Pass `extra` to give each node more data: a name, the values, and how many per node. */
+  finish(neighbours: number, reach: number, extra: [string, ArrayLike<number>, number][] = []) {
     const n = this.tint.length
     const pos = new Float32Array(this.pos)
     const pairs = [...this.pairs, ...connect(pos, neighbours, reach, this.surface)]
@@ -123,7 +136,7 @@ export class Sketch {
 
     const data: [string, ArrayLike<number>, number][] = [
       ['position', pos, 3], ['aTint', this.tint, 1], ['aGlow', this.glow, 1],
-      ['aKind', this.kind, 1], ['aDelay', delay, 1], ['aRand', rand, 1],
+      ['aKind', this.kind, 1], ['aDelay', delay, 1], ['aRand', rand, 1], ...extra,
     ]
     const points = new THREE.BufferGeometry()
     const lines = new THREE.BufferGeometry()

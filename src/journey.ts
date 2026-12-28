@@ -32,7 +32,7 @@ export const STOPS: Stop[] = [
   { id: 'education', label: 'Education', accent: '#FF9E6B', hold: 1.6, flight: 1.9, origin: [11, -1.2, -33], eye: [2.4, 6.4, 18.8], look: [0, 1.4, 0], side: 0.2 },
   { id: 'experience', label: 'Experience', accent: '#6FC3FF', hold: 1.8, flight: 1.9, origin: [23, -1.2, -27], eye: [-2.8, 1.7, 8.3], look: [0, 1.6, 0], eyeEnd: [3.2, 2.3, 8.1] },
   { id: 'projects', label: 'Projects', accent: '#E8EEFF', hold: 1.2, flight: 2, origin: [25, 9, -41], eye: [-0.3, -1.2, 8.2], look: [0, 0, 0], eyeEnd: [0.3, -0.9, 8], tall: 1.4 },
-  { id: 'skills', label: 'Skills', accent: '#7BE3A0', hold: 0.9, flight: 2, origin: [15, -2, -56], eye: [-0.8, 1.2, 8.8], look: [0, 1.9, 0], eyeEnd: [0.8, 1.4, 8.4] },
+  { id: 'skills', label: 'Skills', accent: '#7BE3A0', hold: 0.9, flight: 2, origin: [15, -2, -56], tall: 0.94, side: 1.2, eye: [-0.5, 6.4, 10.6], look: [0, 1.5, 0], eyeEnd: [0.5, 6.4, 10.6] },
   { id: 'contact', label: 'Contact', accent: '#FFB347', hold: 0.5, flight: 2.4, origin: [3, -1.2, -74], eye: [0, 1.0, 9], look: [0, 1.7, -3], eyeEnd: [0, 1.1, 8.6] },
 ]
 
@@ -76,8 +76,8 @@ export function snap({ index, hold, flight }: Location): Location {
 }
 
 /** The scroll progress a link to this stop should land on. */
-export const anchor = (index: number) =>
-  index === 0 ? 0 : index === STOPS.length - 1 ? 1 : (starts[index] + STOPS[index].hold * 0.2) / LENGTH
+export const anchor = (index: number, holdOffset = 0.2) =>
+  index === 0 ? 0 : index === STOPS.length - 1 ? 1 : (starts[index] + STOPS[index].hold * holdOffset) / LENGTH
 
 /** Position along the route line, 0 at the start and 1 at Contact. */
 export const routePosition = ({ index, flight }: Location) => (index + flight) / (STOPS.length - 1)

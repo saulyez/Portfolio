@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { invalidate } from '@react-three/fiber'
 import { castle } from './castle'
 import { clockTower } from './clockTower'
-import { forest } from './forest'
 import { ocean } from './ocean'
+import { orbit } from './orbit'
 import { Place } from './Place'
+import { ProjectStars } from './ProjectStars'
 import type { PlaceGeometry } from './sketch'
+import { SkillRing } from './SkillRing'
 import { stars } from './stars'
 import { volcano } from './volcano'
 
@@ -15,7 +17,7 @@ const PLACES = [
   { build: clockTower, colors: ['#D9552F', '#FFD08A'] },
   { build: castle, colors: ['#2F7DE0', '#BFE4FF'] },
   { build: stars, colors: ['#7F95D8', '#FFFFFF'] },
-  { build: forest, colors: ['#1FA05C', '#CFFFB0'] },
+  { build: orbit, colors: ['#1FA05C', '#CFFFB0'] },
   { build: ocean, colors: ['#2A62A8', '#FFAE4A'] },
 ] as const
 
@@ -37,7 +39,13 @@ export function Places({ density, still }: { density: number; still: boolean }) 
     return () => window.clearTimeout(timer)
   }, [density])
 
-  return list.map((geometry, i) => (
+  return <>
+    {list.map((geometry, i) => (
     <Place key={PLACES[i].colors[0]} stop={i + 1} geometry={geometry} colors={PLACES[i].colors} still={still} />
-  ))
+    ))}
+    {list.length === PLACES.length && <>
+      <ProjectStars density={density} colors={PLACES[3].colors} still={still} />
+      <SkillRing />
+    </>}
+  </>
 }

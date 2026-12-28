@@ -14,13 +14,15 @@ interface Props {
   /** The place's two colours, main and highlight. */
   colors: readonly [string, string]
   still: boolean
+  /** Additions to the shader, for a place that does more than stand there. Must not change. */
+  extra?: { defines: Record<string, number>; uniforms: Record<string, THREE.IUniform> }
 }
 
 const between = (a: number, b: number) =>
   new THREE.Vector3(...STOPS[b].origin).sub(new THREE.Vector3(...STOPS[a].origin)).setLength(7)
 
 /** Draws one place, and pours it in from its neighbours as the camera travels. */
-export function Place({ stop, geometry, colors, still }: Props) {
+export function Place({ stop, geometry, colors, still, extra }: Props) {
   const group = useRef<THREE.Group>(null)
   const [base, accent] = colors
   const { shared, nodes, lines, before, after } = useMemo(() => {
@@ -37,20 +39,21 @@ export function Place({ stop, geometry, colors, still }: Props) {
       uPulse: { value: 0 },
       uOpacity: { value: 1 },
       uBoost: { value: 1.25 },
+      ...extra?.uniforms,
     }
-    const make = (vertexShader: string, fragmentShader: string) =>
+    const make = (vertexShader: string, fragmentShader: string, defines = {}) =>
       new THREE.ShaderMaterial({
-        vertexShader, fragmentShader, uniforms: shared, transparent: true,
+        vertexShader, fragmentShader, uniforms: shared, defines: { ...extra?.defines, ...defines }, transparent: true,
         depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
       })
     return {
       shared,
       nodes: make(PLACE_NODE_VERT, NODE_FRAG),
-      lines: make(PLACE_LINE_VERT, LINE_FRAG),
+      lines: make(PLACE_LINE_VERT, LINE_FRAG, { LINES: 1 }),
       before: between(stop, stop - 1),
       after: stop < STOPS.length - 1 ? between(stop, stop + 1) : new THREE.Vector3(),
     }
-  }, [stop, base, accent])
+  }, [stop, base, accent, extra])
 
   useEffect(() => () => {
     geometry.points.dispose()
