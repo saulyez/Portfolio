@@ -34,7 +34,6 @@ export function Education() {
             </li>
           ))}
         </ul>
-        <p className="caption-5 mt-4 text-pretty text-[#A8A8A8] short:mt-2 low:mt-2">{EDUCATION.credit}</p>
       </div>
     </Stop>
   )
