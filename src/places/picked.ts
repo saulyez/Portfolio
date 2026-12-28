@@ -36,6 +36,8 @@ export function onChange(fn: () => void) {
   return () => { listeners.delete(fn) }
 }
 
+export const pickedIndex = () => current
+
 export function pick(index: number) {
   current = index
   changed()

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { ABOUT, CONTACT, EDUCATION, EXPERIENCE, LINKS, SKILLS, TAGLINE } from '../content'
+import { ABOUT, CONTACT, EDUCATION, EXPERIENCE, LINKS, TAGLINE } from '../content'
 import { locate, STOPS, type Location } from '../journey'
 import { onScroll } from '../world/scroll'
 import { reduced, Stop } from './Stop'
@@ -70,24 +70,6 @@ export function Experience() {
             </article>
           ))}
         </div>
-      </div>
-    </Stop>
-  )
-}
-
-export function Skills() {
-  return (
-    <Stop index={5}>
-      <div className="column">
-        <h2 id="skills-title" className="heading-2 heading-fade text-balance">{SKILLS.title}</h2>
-        <dl className="mt-4 grid gap-3 short:mt-2 short:grid-cols-2">
-          {SKILLS.groups.map((g) => (
-            <div key={g.name}>
-              <dt className="title-4" style={{ color: STOPS[5].accent }}>{g.name}</dt>
-              <dd className="body-3 text-pretty text-[#E2E2E2]">{g.items.join(', ')}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </Stop>
   )

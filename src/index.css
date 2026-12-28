@@ -396,3 +396,55 @@
     cursor: grabbing;
   }
 }
+
+/* Skills. The area under the text takes sideways drags for the ring of logos. */
+.ring-area {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ring-area[data-dragging] {
+  cursor: grabbing;
+}
+.ring-halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 150;
+  background: radial-gradient(circle, rgb(123 227 160 / 0.24) 0%, rgb(31 160 92 / 0.08) 45%, transparent 72%);
+  will-change: transform, opacity;
+}
+.ring-logo {
+  @apply pointer-events-none absolute top-0 left-0 aspect-square max-w-none opacity-0;
+  will-change: transform, filter;
+}
+.skill-tabs {
+  @apply -mx-6 mt-4 flex gap-1.5 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 short:mx-0 short:mt-2 short:flex-nowrap short:overflow-x-auto short:px-0 low:mt-2;
+  scrollbar-width: none;
+}
+.skill-tab {
+  @apply min-h-10 rounded-lg bg-[#181818]/85 px-2.5 py-1.5 whitespace-nowrap text-[#C9C9C9] transition-[background-color,color] duration-300 ease-out-soft hover:text-white short:min-h-9 short:px-2.5 short:py-1;
+}
+.skill-tab[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+.skill-spotlight {
+  @apply mt-4 border-t border-white/10 pt-4 md:min-h-[184px] short:mt-2 short:min-h-0 short:pt-2 low:mt-2 low:pt-2.5;
+}
+.skill-step {
+  @apply inline-flex size-9 items-center justify-center rounded-lg bg-white/10 text-lg leading-none text-white transition-[background-color,scale] duration-300 ease-out-soft hover:bg-white/20 active:scale-[0.96];
+}
+.skill-proof-chip {
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-white/12 bg-white/6 px-2.5 py-1 text-[#E2E2E2] transition-[border-color,background-color,color,scale] duration-300 ease-out-soft hover:border-[#7BE3A0]/50 hover:bg-[#7BE3A0]/12 hover:text-white active:scale-[0.98];
+}

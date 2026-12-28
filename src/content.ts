@@ -76,14 +76,195 @@ export const PROJECTS: Project[] = [
   { name: 'This portfolio', shape: 'browser', kind: 'Website', body: 'The site you are scrolling through now.', how: 'The 3D places are drawn in code. The campus is an AI video made from a real photo using my local AI model.', tech: ['React', 'Three.js', 'GLSL'], link: 'https://github.com/saulyez/Portfolio' },
 ]
 
-export const SKILLS = {
-  title: 'What I work with',
+export interface SkillProof {
+  kind: 'project' | 'job'
+  index: number
+  label?: string
+}
+
+export interface SkillItem {
+  name: string
+  note: string
+  proof?: readonly SkillProof[]
+}
+
+export interface SkillGroup {
+  name: string
+  items: readonly SkillItem[]
+}
+
+export const SKILLS: { title: string; groups: readonly SkillGroup[] } = {
+  title: 'My tech stack',
   groups: [
-    { name: 'Languages', items: ['Python', 'Java', 'C', 'C++', 'JavaScript', 'Haskell', 'SQL'] },
-    { name: 'Machine learning', items: ['TensorFlow', 'Keras', 'PyTorch', 'scikit-learn'] },
-    { name: 'Data', items: ['pandas', 'NumPy', 'PostgreSQL', 'MySQL', 'SQLite'] },
-    { name: 'Cloud', items: ['Google Cloud', 'Vertex AI', 'AWS', 'Azure', 'Cloudflare'] },
-    { name: 'Tools', items: ['React', 'FastAPI', 'Docker', 'Jenkins', 'Git', 'Linux'] },
+    {
+      name: 'AI',
+      items: [
+        {
+          name: 'Claude Code',
+          note: 'Agentic coding workflows and MCP tool integration straight from the terminal.',
+          proof: [{ kind: 'project', index: 8 }],
+        },
+        {
+          name: 'Gemini CLI',
+          note: 'Terminal-native AI workflows and building with Google Gemini models.',
+          proof: [{ kind: 'project', index: 2 }],
+        },
+        {
+          name: 'Hermes Agent',
+          note: 'Autonomous agent orchestration and multi-step tool-calling workflows.',
+        },
+        {
+          name: 'MCP',
+          note: 'Building Model Context Protocol servers that expose real tools to AI agents.',
+          proof: [
+            { kind: 'job', index: 0, label: 'Lloyds Banking Group' },
+            { kind: 'project', index: 0 },
+            { kind: 'project', index: 8 },
+          ],
+        },
+        {
+          name: 'Hugging Face',
+          note: 'Running open-weight models and Diffusers pipelines locally on my own hardware.',
+          proof: [{ kind: 'project', index: 7 }],
+        },
+        {
+          name: 'NVIDIA CUDA',
+          note: 'GPU-accelerated inference and local generative AI workloads on DGX Spark.',
+          proof: [{ kind: 'project', index: 7 }],
+        },
+        {
+          name: 'vLLM',
+          note: 'High-throughput serving of open-weight LLMs for local and agentic workloads.',
+        },
+        {
+          name: 'Ollama',
+          note: 'Running privacy-first local LLMs for rapid prototyping and offline workflows.',
+        },
+        {
+          name: 'llama.cpp',
+          note: 'Lightweight C/C++ local model inference and quantised execution.',
+        },
+        {
+          name: 'LM Studio',
+          note: 'Evaluating local models and running OpenAI-compatible local inference servers.',
+        },
+      ],
+    },
+    {
+      name: 'Languages',
+      items: [
+        {
+          name: 'Python',
+          note: 'My primary language for AI agents, ML pipelines, backend tooling, and automation.',
+          proof: [
+            { kind: 'job', index: 0, label: 'Lloyds Banking Group' },
+            { kind: 'project', index: 0 },
+            { kind: 'project', index: 1 },
+            { kind: 'project', index: 7 },
+          ],
+        },
+        { name: 'Java', note: 'Object-oriented systems and core software engineering coursework.' },
+        {
+          name: 'C',
+          note: 'Low-level systems programming, sockets, and multi-threaded networking.',
+          proof: [{ kind: 'project', index: 6 }],
+        },
+        { name: 'C++', note: 'Performance-critical algorithms and systems fundamentals.' },
+        {
+          name: 'JavaScript',
+          note: 'Interactive web interfaces and browser-side application logic.',
+          proof: [{ kind: 'project', index: 2 }],
+        },
+        { name: 'Haskell', note: 'Functional programming, type systems, and formal reasoning.' },
+      ],
+    },
+    {
+      name: 'ML',
+      items: [
+        {
+          name: 'TensorFlow',
+          note: 'Building and tuning sequence models for financial time-series forecasting.',
+          proof: [
+            { kind: 'job', index: 1, label: 'Ancova Capital Management' },
+            { kind: 'project', index: 4 },
+            { kind: 'project', index: 5 },
+          ],
+        },
+        { name: 'Keras', note: 'Rapid neural network prototyping and experimentation.' },
+        {
+          name: 'PyTorch',
+          note: 'Deep learning and running local generative AI models on GPU hardware.',
+          proof: [{ kind: 'project', index: 7 }],
+        },
+        {
+          name: 'scikit-learn',
+          note: 'Classical ML and precision-tuned NLP classifiers for production workflows.',
+          proof: [{ kind: 'project', index: 1 }, { kind: 'project', index: 5 }],
+        },
+      ],
+    },
+    {
+      name: 'Data',
+      items: [
+        {
+          name: 'pandas',
+          note: 'Cleaning, reshaping, and analysing multi-year datasets for ML pipelines.',
+          proof: [{ kind: 'project', index: 4 }],
+        },
+        { name: 'NumPy', note: 'Vectorised numerical computing and feature preprocessing.' },
+        {
+          name: 'PostgreSQL',
+          note: 'Relational schema design and SQL querying for structured application data.',
+          proof: [{ kind: 'project', index: 3 }],
+        },
+        { name: 'MySQL', note: 'Relational storage and SQL-backed web services.' },
+        {
+          name: 'SQLite',
+          note: 'Lightweight embedded SQL databases for local pipelines and scrapers.',
+          proof: [{ kind: 'project', index: 5 }],
+        },
+      ],
+    },
+    {
+      name: 'Cloud',
+      items: [
+        {
+          name: 'Google Cloud',
+          note: 'Migrating legacy tooling, deploying MCP services, and building with Vertex AI.',
+          proof: [
+            { kind: 'job', index: 0, label: 'Lloyds Banking Group' },
+            { kind: 'project', index: 0 },
+            { kind: 'project', index: 2 },
+          ],
+        },
+        { name: 'AWS', note: 'Cloud compute, storage, and managed infrastructure.' },
+        { name: 'Azure', note: 'Cloud services and enterprise deployment workflows.' },
+        { name: 'Cloudflare', note: 'Edge networking, DNS, and fast web deployment.' },
+      ],
+    },
+    {
+      name: 'Tools',
+      items: [
+        {
+          name: 'React',
+          note: 'Interactive frontends, dashboards, and this 3D portfolio.',
+          proof: [
+            { kind: 'project', index: 2 },
+            { kind: 'project', index: 3 },
+            { kind: 'project', index: 9 },
+          ],
+        },
+        { name: 'FastAPI', note: 'Typed Python APIs and lightweight backend services for AI tools.' },
+        { name: 'Docker', note: 'Reproducible containers for ML workloads and service deployment.' },
+        {
+          name: 'Jenkins',
+          note: 'Multi-stage CI/CD pipelines automating security and release checks.',
+          proof: [{ kind: 'job', index: 0, label: 'Lloyds Banking Group' }],
+        },
+        { name: 'Git', note: 'Version control, code review, and collaborative engineering workflows.' },
+        { name: 'Linux', note: 'Daily development, server environments, and local AI workflows.' },
+      ],
+    },
   ],
 }
 

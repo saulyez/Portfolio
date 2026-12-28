@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { PROJECTS } from '../content'
 import { STOPS } from '../journey'
-import { pick } from '../places/picked'
+import { onChange, pick, pickedIndex } from '../places/picked'
 import { starGrips, starSpots } from '../places/starSpots'
 import { useStarDrag } from '../places/useStarDrag'
 import { starsHaveLabels } from '../world/path'
@@ -9,7 +9,7 @@ import { reduced, Stop } from './Stop'
 
 /** All projects at once. Picking a star shows its details. */
 export function Projects() {
-  const [picked, setPicked] = useState(0)
+  const picked = useSyncExternalStore(onChange, pickedIndex)
   const { dragged, holding, handlers } = useStarDrag()
   const grips = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLUListElement>(null)
@@ -24,7 +24,6 @@ export function Projects() {
 
   const choose = (i: number) => {
     if (dragged()) return
-    setPicked(i)
     pick(i)
   }
   const chooseStar = (i: number) => {

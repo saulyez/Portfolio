@@ -21,6 +21,7 @@ interface Layout {
 }
 
 const PROJECTS = 4
+const SKILLS = 5
 
 const WIDE: Layout = { centre: [0.85, 0.02, 0], start: 4.1, back: 1, shift: [0.17, 0], text: [-0.18, 0.4], lean: 0.05 }
 const TALL: Layout = { centre: [0, 0.86, 0], start: 7, back: 1.65, shift: [0, 0.2], text: [2, 0], lean: 0.05, tall: 0.78 }
@@ -71,6 +72,8 @@ function stand(index: number, hold: number, layout: Layout, outEye: THREE.Vector
     outEye.add(bend)
     outLook.add(bend)
   }
+  // Beside two columns of text there is less room for the ring.
+  if (index === SKILLS && layout.aside && layout.shift[0]) outEye.sub(outLook).multiplyScalar(1.24).add(outLook)
   // Stepping back must not sink the camera below the ground.
   if (index !== PROJECTS) outEye.y = Math.max(outEye.y, 0.6)
   bend.set(...stop.origin)
@@ -112,6 +115,8 @@ export function flyCamera(
   const side = (i: number) => {
     if (i === 0) return 0
     if (i === PROJECTS && layout.aside) return layout.aside
+    // Sideways phones list the skills in two columns, so the ring moves over too.
+    if (i === SKILLS && layout.shift[0] && layout.aside) return layout.aside
     return layout.shift[0] ? STOPS[i].side ?? 1 : 1
   }
   const slide = t > 0 ? THREE.MathUtils.lerp(side(index), side(index + 1), t) : side(index)
