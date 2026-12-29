@@ -8,10 +8,10 @@ const ramp = (x: number, a: number, b: number) => Math.min(Math.max((x - a) / (b
 
 export function About() {
   return (
-    <Stop index={1}>
-      <div className="column">
-        <h2 id="about-title" className="heading-2 heading-fade text-balance">{ABOUT.title}</h2>
-        {ABOUT.body.map((p) => <p key={p} className="body-3 mt-4 text-pretty text-[#C9C9C9] short:mt-2">{p}</p>)}
+    <Stop index={1} className="compact:pb-4">
+      <div className="column read-scrim short:max-w-[54vw]">
+        <h2 id="about-title" className="heading-2 heading-fade text-balance compact:text-2xl">{ABOUT.title}</h2>
+        {ABOUT.body.map((p) => <p key={p} className="body-3 mt-4 text-pretty text-[#C9C9C9] compact:mt-2 compact:text-sm compact:leading-snug short:mt-1.5 short:text-[13px] short:leading-[1.35]">{p}</p>)}
       </div>
     </Stop>
   )
@@ -44,28 +44,28 @@ const slidePerJob = (hold: number) => ramp(hold, 0.2, 0.38) - ramp(hold, 0.42, 0
 
 export function Experience() {
   const jobs = useRef<(HTMLElement | null)[]>([])
-  // The two jobs share the stop: the second takes over halfway round the castle.
+  // The two jobs share the stop: the second takes over as the horse becomes Big Ben.
   const swap = useCallback(({ index, hold }: Location) => {
     const t = index > 3 ? 1 : index < 3 ? 0 : hold
     const still = reduced()
     const show = [1 - ramp(t, 0.42, 0.5), ramp(t, 0.5, 0.58)]
     jobs.current.forEach((el, i) => {
       if (!el) return
-      const amount = still ? Number(show[i] > 0.5 || (i === 1 && t >= 0.5)) : show[i]
+      const amount = still ? Number(i === 0 ? t < 0.5 : t >= 0.5) : show[i]
       el.style.opacity = String(amount)
       el.style.transform = still ? '' : `translateY(${(1 - amount) * (i ? 24 : -24)}px)`
     })
   }, [])
   return (
-    <Stop index={3} onMove={swap} slide={slidePerJob}>
-      <div className="column">
-        <h2 id="experience-title" className="heading-2 heading-fade text-balance">{EXPERIENCE.title}</h2>
-        <div className="mt-4 grid short:mt-2">
+    <Stop index={3} className="compact:pb-4" onMove={swap} slide={slidePerJob}>
+      <div className="column read-scrim short:max-w-[54vw]">
+        <h2 id="experience-title" className="heading-2 heading-fade text-balance compact:text-2xl">{EXPERIENCE.title}</h2>
+        <div className="mt-4 grid compact:mt-2 short:mt-2">
           {EXPERIENCE.jobs.map((job, i) => (
             <article key={job.role} ref={(el) => { jobs.current[i] = el }} className="col-start-1 row-start-1">
-              <h3 className="title-2 text-balance text-white">{job.role}</h3>
-              <p className="caption-2 mt-1" style={{ color: STOPS[3].accent }}>{job.when}</p>
-              <p className="body-3 mt-2 text-pretty text-[#C9C9C9]">{job.body}</p>
+              <h3 className="title-2 text-balance text-white compact:text-base">{job.role}</h3>
+              <p className="caption-2 mt-1" style={{ color: i === 0 ? '#4DE0A3' : STOPS[3].accent }}>{job.when}</p>
+              <p className="body-3 mt-2 text-pretty text-[#C9C9C9] compact:text-sm compact:leading-snug">{job.body}</p>
             </article>
           ))}
         </div>

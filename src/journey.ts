@@ -30,7 +30,7 @@ export const STOPS: Stop[] = [
   { id: 'top', label: 'Home', accent: '#FFB347', hold: 0.3, flight: 0, origin: [0, 0, 0], eye: [0, 0, 4.1], look: [0, 0, -4] },
   { id: 'about', label: 'About', accent: '#FF8A3D', hold: 0.8, flight: 2.1, origin: [0, -1.2, -22], eye: [-1, 1.9, 9.5], look: [0, 1.7, 0], eyeEnd: [0.4, 2.1, 9.2] },
   { id: 'education', label: 'Education', accent: '#FF9E6B', hold: 1.6, flight: 1.9, origin: [11, -1.2, -33], eye: [2.4, 6.4, 18.8], look: [0, 1.4, 0], side: 0.2 },
-  { id: 'experience', label: 'Experience', accent: '#6FC3FF', hold: 1.8, flight: 1.9, origin: [23, -1.2, -27], eye: [-2.8, 1.7, 8.3], look: [0, 1.6, 0], eyeEnd: [3.2, 2.3, 8.1] },
+  { id: 'experience', label: 'Experience', accent: '#6FC3FF', hold: 1.8, flight: 1.9, origin: [23, -1.2, -27], eye: [-2.8, 1.7, 8.3], look: [0, 1.6, 0], eyeEnd: [3.2, 2.3, 8.1], tall: 1.2 },
   { id: 'projects', label: 'Projects', accent: '#E8EEFF', hold: 1.2, flight: 2, origin: [25, 9, -41], eye: [-0.3, -1.2, 8.2], look: [0, 0, 0], eyeEnd: [0.3, -0.9, 8], tall: 1.4 },
   { id: 'skills', label: 'Skills', accent: '#7BE3A0', hold: 0.9, flight: 2, origin: [15, -2, -56], tall: 0.94, side: 1.2, eye: [-0.5, 6.4, 10.6], look: [0, 1.5, 0], eyeEnd: [0.5, 6.4, 10.6] },
   { id: 'contact', label: 'Contact', accent: '#FFB347', hold: 0.5, flight: 2.4, origin: [3, -1.2, -74], eye: [0, 1.0, 9], look: [0, 1.7, -3], eyeEnd: [0, 1.1, 8.6] },
@@ -97,7 +97,7 @@ const CLOSES = 0.34
 export function buildAmount(stop: number, { index, flight }: Location) {
   // The clock tower melts while daylight still covers it, so two towers never show at once.
   if (index === stop) return 1 - (stop === CAMPUS ? MathUtils.smoothstep(flight, 0, 0.16) : MathUtils.smoothstep(flight, 0.12, 0.7))
-  if (index === stop - 1) return MathUtils.smoothstep(flight, 0.25, 0.95)
+  if (index === stop - 1) return MathUtils.smoothstep(flight, stop === 3 ? 0.22 : 0.25, stop === 3 ? 0.62 : 0.95)
   return 0
 }
 
