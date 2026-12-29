@@ -81,7 +81,7 @@ export default function World({ still }: { still: boolean }) {
       <CameraRig still={still} />
       {!still && <FrameWatch onSlow={() => setTier((t) => Math.min(t + 1, TIERS.length - 1))} />}
       <NeuralNetwork count={count} still={still} />
-      <Places density={(phone ? 0.5 : 1) * (nodes < 1 ? 0.6 : 1)} still={still} />
+      <Places density={(phone ? 0.5 : 1) * (nodes < 1 ? 0.6 : 1)} still={still} bloom={bloom} />
       <StarTracker />
       {bloom && (
         <EffectComposer multisampling={smooth}>
