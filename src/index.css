@@ -9,6 +9,8 @@
 @custom-variant short (@media (max-height: 540px) and (min-aspect-ratio: 9/10));
 /* Upright phones, where the browser's own bars leave little height. */
 @custom-variant low (@media (max-width: 767px) and (max-height: 860px) and (max-aspect-ratio: 9/10));
+/* Short upright phones (e.g. 375x667, 360x640, 390x664), excluding 390x844 and desktop. */
+@custom-variant compact (@media (max-width: 767px) and (max-height: 760px) and (max-aspect-ratio: 9/10));
 
 @layer base {
   html {
@@ -65,6 +67,21 @@
 /* The width of a section's text. */
 @utility column {
   @apply max-w-[480px] short:max-w-[56vw];
+}
+
+/* Soft feathered black backing on compact upright and landscape phones. */
+@media (max-width: 767px) and (max-height: 760px) and (max-aspect-ratio: 9/10),
+  (max-height: 540px) and (min-aspect-ratio: 9/10) {
+  .read-scrim {
+    border-radius: 16px;
+    background: rgb(0 0 0 / 0.78);
+    box-shadow: 0 0 28px 18px rgb(0 0 0 / 0.78);
+  }
+}
+@media (max-height: 540px) and (min-aspect-ratio: 9/10) {
+  .read-scrim {
+    max-width: 54vw;
+  }
 }
 
 @utility heading-fade {
