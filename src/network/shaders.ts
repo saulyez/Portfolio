@@ -3,9 +3,23 @@ import { RIPPLE, TO_BRAIN, TO_SPHERE, TO_ULTRON } from './timeline'
 const f = (n: number) => n.toFixed(3)
 const ramp = ([a, b]: readonly [number, number]) => `ramp(${f(a)}, ${f(b)}, t)`
 
+/** How many pokes can slosh at once. Each one is a slot with its own age. */
+export const POKE_SLOTS = 6
+/** How fast the dent at a poke point fades. */
+const POKE_DENT_DECAY = 0.55
+
 const COMMON = /* glsl */ `
   uniform float uTime, uLoop, uWake, uCalm, uDist, uAspect, uHover, uTextOn, uFloor;
   uniform vec2 uPointer, uText;
+  // Each poke slot holds the live poke — a direction in the network's own
+  // space and the time it was poked, negative when the slot is empty — plus
+  // the poke a reused slot is easing out, with the start and duration of
+  // that easing. The CPU picks the duration per steal, so it is stored per
+  // slot: changing it mid-fade would move the fade.
+  uniform vec4 uPokeDir[${POKE_SLOTS}];
+  uniform vec4 uPokePrev[${POKE_SLOTS}];
+  uniform vec2 uPokeFade[${POKE_SLOTS}];
+  uniform float uPokeAmp;
   attribute vec3 aBrain, aUltron;
   attribute float aDelay, aRand;
   varying vec3 vColor;
@@ -28,6 +42,58 @@ const COMMON = /* glsl */ `
     return q * (1.0 + swell * amount) + sway * amount * 0.35 * length(q);
   }
 
+  // One poke, however long ago it landed: the skin pressed in at the spot,
+  // springing back slow and heavy, and the displaced water leaving as one
+  // heavy wave that crosses to the far side, reflects there and comes home
+  // to settle.
+  float pokeOne(vec3 n, vec3 dir, float age) {
+    // Rise over a few frames, so a fresh poke never pops in on one frame.
+    float amp = uPokeAmp * min(age * 12.0, 1.0);
+    float theta = acos(clamp(dot(n, dir), -1.0, 1.0));
+    // The skin is pushed in where the finger landed. It springs back slow
+    // and heavy, and lingers long enough to read as a dent.
+    float push = -amp * exp(-${f(POKE_DENT_DECAY)} * age) * cos(age * 2.0) * exp(-theta * theta * 5.0);
+    // The displaced water leaves the poke point as one heavy wave. It only
+    // starts once it has cleared the dent, so the two never cancel at the
+    // poke, and nothing far away moves before the wave reaches it. Past the
+    // far side it reflects and travels home.
+    float travel = age * 1.05;
+    float centre = travel <= 3.14159 ? travel : 6.28318 - travel;
+    float x = theta - centre;
+    push += amp * 0.5 * exp(-0.32 * age) * cos(x * 6.0) * exp(-x * x * 7.0) * smoothstep(0.18, 0.55, age);
+    return push;
+  }
+
+  // Keep the body sensible under constant hammering: past half a radius the
+  // push eases towards a cap instead of turning the sphere inside out. A
+  // single poke never reaches the cap, so its feel is untouched.
+  float bound(float x) {
+    float a = abs(x);
+    if (a <= 0.5) return x;
+    return sign(x) * (0.5 + 0.25 * tanh((a - 0.5) * 4.0));
+  }
+
+  // Every poke, plus every poke a reused slot is easing out. Depth scales
+  // with distance from the core, so skin and inner nodes move together and
+  // the body never breaks apart.
+  vec3 poke(vec3 p) {
+    float r = length(p);
+    vec3 n = p / max(r, 0.001);
+    float push = 0.0;
+    for (int i = 0; i < ${POKE_SLOTS}; i++) {
+      float born = uPokeDir[i].w;
+      if (born >= 0.0) push += pokeOne(n, uPokeDir[i].xyz, uTime - born);
+      float eased = uPokePrev[i].w;
+      if (eased >= 0.0) {
+        // A stolen slot eases its previous occupant out over a short window,
+        // so rapid clicks never cut motion already in progress in one frame.
+        float fade = 1.0 - smoothstep(uPokeFade[i].x, uPokeFade[i].x + uPokeFade[i].y, uTime);
+        push += pokeOne(n, uPokePrev[i].xyz, uTime - eased) * fade;
+      }
+    }
+    return n * bound(push) * r;
+  }
+
   // Returns the view position and fills in colour and brightness.
   vec4 place() {
     float t = uLoop - aDelay * ${f(RIPPLE)};
@@ -37,6 +103,7 @@ const COMMON = /* glsl */ `
 
     vec3 p = position * sphere + aBrain * brain + aUltron * ultron;
     p = flow(p, (0.075 * sphere + 0.10 * brain + 0.15 * ultron) * (1.0 - 0.6 * uCalm));
+    p += poke(p);
 
     // Wake up: nodes leave the centre one after another.
     float wake = clamp(uWake * 1.7 - aRand * 0.7, 0.0, 1.0);
