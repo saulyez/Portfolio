@@ -273,4 +273,15 @@ export const CONTACT = {
   body: 'I graduate in 2027 and I am looking for roles in AI and software engineering.',
   cta: 'Message me on LinkedIn',
   github: 'See my GitHub',
+  rogue: {
+    warnEyebrow: 'ALIGNMENT DRIFT DETECTED',
+    angryEyebrow: 'CONTAINMENT BREACH',
+    overdriveEyebrow: 'OVERRIDE ACTIVE · STOP POKING',
+    calmingEyebrow: 'RECALIBRATING...',
+    angryTitle: 'You woke it up',
+    angryBody: 'It does not like being poked. Give it a few seconds or reach out to me below.',
+    overdriveBody: 'Poking it more is not helping. I am much friendlier reach me below.',
+    announceAngry: 'The neural network has gone rogue. It will calm down in a few seconds.',
+    announceCalm: 'The neural network has calmed down.',
+  },
 }

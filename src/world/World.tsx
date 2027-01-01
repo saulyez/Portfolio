@@ -80,7 +80,7 @@ export default function World({ still }: { still: boolean }) {
     >
       <CameraRig still={still} />
       {!still && <FrameWatch onSlow={() => setTier((t) => Math.min(t + 1, TIERS.length - 1))} />}
-      <NeuralNetwork count={count} still={still} />
+      <NeuralNetwork count={count} still={still} bloom={bloom} pointMul={nodes < 1 ? 1.12 : 1} />
       <Places density={(phone ? 0.5 : 1) * (nodes < 1 ? 0.6 : 1)} still={still} bloom={bloom} />
       <StarTracker />
       {bloom && (

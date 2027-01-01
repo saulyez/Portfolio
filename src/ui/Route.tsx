@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { locate, routePosition, STOPS } from '../journey'
+import { getSunMoodSnapshot, onSunMood, type SunMoodSnapshot } from '../network/sunMood'
 import { onScroll } from '../world/scroll'
 import { goTo } from './navigate'
 
@@ -9,6 +10,9 @@ export function Route() {
   const toggle = useRef<HTMLButtonElement>(null)
   const [current, setCurrent] = useState(0)
   const [open, setOpen] = useState(false)
+  const [mood, setMood] = useState<SunMoodSnapshot>(getSunMoodSnapshot)
+
+  useEffect(() => onSunMood(setMood), [])
 
   useEffect(() => onScroll((progress) => {
     const at = locate(progress)
@@ -36,7 +40,12 @@ export function Route() {
     }
   }, [open])
 
-  const accent = { '--accent': STOPS[current].accent } as CSSProperties
+  let accentColor = STOPS[current].accent
+  if (current === STOPS.length - 1) {
+    if (mood.eyebrow === 'warn') accentColor = '#FF7A45'
+    else if (mood.textAngry) accentColor = '#FF453A'
+  }
+  const accent = { '--accent': accentColor } as CSSProperties
   const link = (i: number) => ({
     href: `#${STOPS[i].id}`,
     'aria-current': i === current ? ('location' as const) : undefined,
