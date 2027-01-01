@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ABOUT, CONTACT, EDUCATION, EXPERIENCE, LINKS, TAGLINE } from '../content'
 import { locate, STOPS, type Location } from '../journey'
+import { getSunMoodSnapshot, onSunMood, type SunEyebrow, type SunMoodSnapshot } from '../network/sunMood'
 import { onScroll } from '../world/scroll'
 import { reduced, Stop } from './Stop'
 
@@ -117,12 +118,102 @@ function GitHubIcon() {
   )
 }
 
+function eyebrowCopy(eyebrow: SunEyebrow) {
+  if (eyebrow === 'warn') return CONTACT.rogue.warnEyebrow
+  if (eyebrow === 'angry') return CONTACT.rogue.angryEyebrow
+  if (eyebrow === 'overdrive') return CONTACT.rogue.overdriveEyebrow
+  if (eyebrow === 'calming' || eyebrow === 'calming-fade') return CONTACT.rogue.calmingEyebrow
+  return ''
+}
+
+function eyebrowColor(eyebrow: SunEyebrow) {
+  if (eyebrow === 'warn') return '#FF7A45'
+  if (eyebrow === 'angry' || eyebrow === 'overdrive') return '#FF453A'
+  if (eyebrow === 'calming' || eyebrow === 'calming-fade') return '#FFA05C'
+  return '#FF7A45'
+}
+
 export function Contact() {
+  const [mood, setMood] = useState<SunMoodSnapshot>(getSunMoodSnapshot)
+  const [lastEyebrow, setLastEyebrow] = useState<{ text: string; color: string }>({
+    text: eyebrowCopy(mood.eyebrow),
+    color: eyebrowColor(mood.eyebrow),
+  })
+  const [angryBodyMode, setAngryBodyMode] = useState<'angry' | 'overdrive'>('angry')
+
+  useEffect(() => onSunMood((next) => {
+    setMood(next)
+    const text = eyebrowCopy(next.eyebrow)
+    if (text) setLastEyebrow({ text, color: eyebrowColor(next.eyebrow) })
+    if (next.phase === 'angry' || next.phase === 'overdrive') setAngryBodyMode(next.phase)
+  }), [])
+
+  const eyebrowShown = mood.eyebrow !== 'none' && mood.eyebrow !== 'calming-fade'
+  const pulsing = mood.eyebrow === 'angry' || mood.eyebrow === 'overdrive'
+  const showAngryBody = mood.textAngry && angryBodyMode === 'angry'
+  const showOverdriveBody = mood.textAngry && angryBodyMode === 'overdrive'
+  const announcement = mood.announcement === 'angry'
+    ? CONTACT.rogue.announceAngry
+    : mood.announcement === 'calm'
+      ? CONTACT.rogue.announceCalm
+      : ''
+
   return (
     <Stop index={6}>
-      <div className="column">
-        <h2 id="contact-title" className="heading-1 heading-fade">{CONTACT.title}</h2>
-        <p className="body-3 mt-4 text-pretty text-[#C9C9C9]">{CONTACT.body}</p>
+      <div className="column relative">
+        <div
+          aria-hidden="true"
+          data-shown={eyebrowShown}
+          data-slow={mood.eyebrow === 'calming-fade' || undefined}
+          className="rogue-eyebrow caption-4 pointer-events-none absolute -top-7 left-0 flex items-center gap-2 tracking-[0.12em] whitespace-nowrap uppercase short:-top-6 short:text-[11px]"
+          style={{ color: lastEyebrow.color }}
+        >
+          <span
+            className="rogue-dot size-1.5 rounded-full"
+            data-pulse={pulsing || undefined}
+            style={{ backgroundColor: lastEyebrow.color }}
+          />
+          {lastEyebrow.text}
+        </div>
+        <h2 id="contact-title" className="heading-1 grid">
+          <span
+            className="heading-fade rogue-swap col-start-1 row-start-1"
+            data-shown={!mood.textAngry}
+            aria-hidden={mood.textAngry || undefined}
+          >
+            {CONTACT.title}
+          </span>
+          <span
+            className="heading-fade-rogue rogue-swap col-start-1 row-start-1"
+            data-shown={mood.textAngry}
+            aria-hidden={!mood.textAngry || undefined}
+          >
+            {CONTACT.rogue.angryTitle}
+          </span>
+        </h2>
+        <div className="body-3 mt-4 grid text-pretty text-[#C9C9C9]">
+          <p
+            className="rogue-swap col-start-1 row-start-1"
+            data-shown={!mood.textAngry}
+            aria-hidden={mood.textAngry || undefined}
+          >
+            {CONTACT.body}
+          </p>
+          <p
+            className="rogue-swap col-start-1 row-start-1 short:max-w-[70%]"
+            data-shown={showAngryBody}
+            aria-hidden={!showAngryBody || undefined}
+          >
+            {CONTACT.rogue.angryBody}
+          </p>
+          <p
+            className="rogue-swap col-start-1 row-start-1 short:max-w-[70%]"
+            data-shown={showOverdriveBody}
+            aria-hidden={!showOverdriveBody || undefined}
+          >
+            {CONTACT.rogue.overdriveBody}
+          </p>
+        </div>
         <div className="mt-6 flex items-center gap-3">
           <a
             href={LINKS.linkedin}
@@ -130,6 +221,7 @@ export function Contact() {
             rel="noreferrer"
             aria-label={CONTACT.cta}
             title={CONTACT.cta}
+            data-rogue={mood.textAngry || undefined}
             className="focus-ring contact-icon"
           >
             <LinkedInIcon />
@@ -140,11 +232,13 @@ export function Contact() {
             rel="noreferrer"
             aria-label={CONTACT.github}
             title={CONTACT.github}
+            data-rogue={mood.textAngry || undefined}
             className="focus-ring contact-icon"
           >
             <GitHubIcon />
           </a>
         </div>
+        <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
       </div>
     </Stop>
   )
